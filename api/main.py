@@ -36,7 +36,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.interpretability.shap_analysis import get_shap_values, explain_single
-from api.schemas import CustomerFeatures, ExplainResponse, PredictResponse, SHAPFeature
+from api.schemas import ComparisonResponse, CustomerFeatures, ExplainResponse, PredictResponse, SHAPFeature
 
 # ── Constantes ────────────────────────────────────────────────────────────────
 
@@ -49,25 +49,27 @@ AVAILABLE_MODELS = {
     "MLP":               "MLP.pkl",
 }
 
-# Métriques pré-calculées (issues des notebooks d'évaluation)
-MODEL_METRICS: dict[str, dict] = {
-    "LightGBM":           {"roc_auc": 0.8502, "pr_auc": 0.5313, "f1": 0.4444, "recall": 0.4683},
-    "RandomForest":       {"roc_auc": 0.8438, "pr_auc": 0.4981, "f1": 0.4231, "recall": 0.4390},
-    "LogisticRegression": {"roc_auc": 0.8089, "pr_auc": 0.4212, "f1": 0.3912, "recall": 0.5659},
-    "MLP":                {"roc_auc": 0.5042, "pr_auc": 0.1171, "f1": 0.0000, "recall": 0.0000},
-}
-
 DEFAULT_MODEL   = "LightGBM"
 SHAP_N_SAMPLES  = 300
+
+import json as _json
 
 # Seuils optimaux par modèle (optimisés sur F1, test set)
 _thresholds_path = MODELS_DIR / "thresholds.json"
 if _thresholds_path.exists():
     with open(_thresholds_path) as _f:
-        import json as _json
         OPTIMAL_THRESHOLDS: dict[str, float] = _json.load(_f)
 else:
     OPTIMAL_THRESHOLDS = {}
+
+# Métriques chargées dynamiquement depuis models/metrics.json
+# (calculées au seuil optimal F1 sur le test set — mise à jour automatique)
+_metrics_path = MODELS_DIR / "metrics.json"
+if _metrics_path.exists():
+    with open(_metrics_path) as _mf:
+        MODEL_METRICS: dict[str, dict] = _json.load(_mf)
+else:
+    MODEL_METRICS = {}
 
 DEFAULT_THRESHOLD = OPTIMAL_THRESHOLDS.get("LightGBM", 0.47)
 
@@ -249,4 +251,60 @@ def predict_explain(
         risk_level=_risk_level(proba, threshold),
         expected_value=round(single["expected_value"], 6),
         top_features=top_features,
+    )
+
+
+@app.post("/predict/comparison", response_model=ComparisonResponse, tags=["Prediction"])
+def predict_comparison(
+    features:    CustomerFeatures,
+    customer_id: Annotated[str | None, Query()] = None,
+):
+    """
+    Prédit avec les deux modèles finaux en parallèle.
+
+    - **LightGBM** (F1-équilibré, seuil 0.47) — campagnes CRM à budget contrôlé
+    - **RandomForest + FE** (recall-first, seuil 0.53) — programme rétention large
+
+    La recommandation est "agree_churn" si les deux modèles s'accordent sur churn=1,
+    "agree_no_churn" si accord sur churn=0, sinon "disagree" avec modèle majoritaire.
+    """
+    X = _features_to_df(features)
+    responses = {}
+
+    for model_key, display in [("LightGBM", "LightGBM"), ("RandomForest", "RandomForest")]:
+        if model_key not in AVAILABLE_MODELS:
+            raise HTTPException(status_code=503, detail=f"Modèle {model_key} non disponible")
+        try:
+            pipeline = _load_model(model_key)
+        except FileNotFoundError as e:
+            raise HTTPException(status_code=503, detail=str(e))
+
+        thresh = OPTIMAL_THRESHOLDS.get(model_key, 0.5)
+        proba  = float(pipeline.predict_proba(X)[0, 1])
+        pred   = int(proba >= thresh)
+        responses[display] = PredictResponse(
+            customer_id=customer_id,
+            model_used=display,
+            threshold=thresh,
+            churn_proba=round(proba, 4),
+            churn_prediction=pred,
+            risk_level=_risk_level(proba, thresh),
+        )
+
+    lgbm_pred = responses["LightGBM"].churn_prediction
+    rf_pred   = responses["RandomForest"].churn_prediction
+    if lgbm_pred == 1 and rf_pred == 1:
+        recommendation = "agree_churn — action rétention fortement recommandée"
+    elif lgbm_pred == 0 and rf_pred == 0:
+        recommendation = "agree_no_churn — client stable"
+    elif rf_pred == 1:
+        recommendation = "disagree — RF détecte risque (recall-first), LightGBM non"
+    else:
+        recommendation = "disagree — LightGBM détecte risque (F1-balanced), RF non"
+
+    return ComparisonResponse(
+        customer_id=customer_id,
+        lgbm=responses["LightGBM"],
+        random_forest=responses["RandomForest"],
+        recommendation=recommendation,
     )

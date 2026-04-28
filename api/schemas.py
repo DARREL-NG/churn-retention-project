@@ -82,3 +82,11 @@ class SHAPFeature(BaseModel):
 class ExplainResponse(PredictResponse):
     expected_value: float
     top_features:   list[SHAPFeature]
+
+
+class ComparisonResponse(BaseModel):
+    """Réponse de /predict/comparison — deux modèles finaux en parallèle."""
+    customer_id:     str | None = None
+    lgbm:            PredictResponse
+    random_forest:   PredictResponse
+    recommendation:  str  # "LightGBM" ou "RandomForest" selon accord des modèles
