@@ -52,8 +52,15 @@ def get_shap_values(
         X_sample      : DataFrame (n_samples, ...) — lignes originales
         expected_value: float — valeur de base du modèle (log-odds ou proba)
     """
+    # Le classifier est toujours la dernière étape du pipeline
+    classifier = pipeline.steps[-1][1]
+    # Toutes les étapes sauf la dernière forment le transformateur complet
+    # (gère les pipelines 2 étapes : preprocessor → classifier
+    #  ET 3 étapes : feature_engineer → preprocessor → classifier)
+    transform_pipeline = pipeline[:-1]
+
+    # Étape ColumnTransformer = toujours "preprocessor" (avant ou après FE)
     preprocessor = pipeline.named_steps["preprocessor"]
-    classifier   = pipeline.named_steps["classifier"]
 
     # Échantillonnage
     if len(X) > n_samples:
@@ -61,7 +68,7 @@ def get_shap_values(
     else:
         X_sample = X.reset_index(drop=True)
 
-    X_transformed = preprocessor.transform(X_sample)
+    X_transformed = transform_pipeline.transform(X_sample)
 
     raw_names = preprocessor.get_feature_names_out()
     feature_names = [
@@ -149,10 +156,11 @@ def explain_single(
         prediction_proba: float — probabilité de churn
         expected_value  : float
     """
-    preprocessor = pipeline.named_steps["preprocessor"]
-    classifier   = pipeline.named_steps["classifier"]
+    classifier        = pipeline.steps[-1][1]
+    transform_pipeline = pipeline[:-1]
+    preprocessor      = pipeline.named_steps["preprocessor"]
 
-    X_transformed_row = preprocessor.transform(X_row)
+    X_transformed_row = transform_pipeline.transform(X_row)
     proba = float(classifier.predict_proba(X_transformed_row)[0, 1])
 
     try:
