@@ -246,6 +246,17 @@ def get_lgbm_shap():
     except Exception:
         return None
 
+@st.cache_resource
+def get_rf_shap():
+    models = load_models()
+    if "Random Forest" not in models:
+        return None
+    _, X_test, _, _ = get_test_split()
+    try:
+        return get_shap_values(models["Random Forest"], X_test, n_samples=200)
+    except Exception:
+        return None
+
 @st.cache_data
 def compute_all_metrics() -> pd.DataFrame:
     models = load_models()
@@ -317,35 +328,109 @@ def shap_bar_plotly(shap_row, feat_names, proba, base_val) -> go.Figure:
     fig.add_vline(x=0, line_color="#4A5568", line_width=1)
     return fig
 
+# ── Métadonnées stratégie modèle ──────────────────────────────────────────────
+STRATEGY_OPTIONS = [
+    "LightGBM — F1 équilibré (défaut)",
+    "Random Forest — Détection maximale (recall)",
+]
+STRATEGY_TO_MODEL = {
+    STRATEGY_OPTIONS[0]: "LightGBM",
+    STRATEGY_OPTIONS[1]: "Random Forest",
+}
+MODEL_CONTEXT = {
+    "LightGBM": {
+        "icon": "⚖️",
+        "title": "LightGBM — F1 équilibré",
+        "desc": (
+            "Optimisé pour l'équilibre précision/recall. "
+            "Idéal pour les campagnes CRM à budget contrôlé : chaque alerte envoyée est fondée. "
+            "Pipeline : StandardScaler → OHE → LGBMClassifier (scale_pos_weight=8.79)."
+        ),
+        "seuil_msg": "Seuil F1-optimal = 0.47",
+        "color": "#818CF8",
+    },
+    "Random Forest": {
+        "icon": "🎯",
+        "title": "Random Forest + Feature Engineering",
+        "desc": (
+            "Optimisé pour le recall : détecte le maximum de churners, "
+            "au prix de plus de faux positifs. Idéal pour les programmes de rétention larges. "
+            "7 features dérivées calculées automatiquement : "
+            "engagement_score, payment_failure_rate, support_ratio, resolution_efficiency, "
+            "has_payment_issues, is_long_term, low_nps_high_support."
+        ),
+        "seuil_msg": "Seuil recall-first = 0.53",
+        "color": "#34D399",
+    },
+}
+
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("### ⚡ Churn Intelligence")
-    st.markdown('<hr style="margin:8px 0 20px">', unsafe_allow_html=True)
+    st.markdown('<hr style="margin:8px 0 16px">', unsafe_allow_html=True)
 
-    available_models = list(load_models().keys())
-    selected_model = st.selectbox("Modèle actif", available_models, index=0)
+    # Sélection stratégique principale
+    st.markdown(
+        '<div style="font-size:0.72rem;font-weight:600;text-transform:uppercase;'
+        'letter-spacing:0.08em;color:#718096;margin-bottom:6px">Stratégie modèle</div>',
+        unsafe_allow_html=True,
+    )
+    strategy = st.radio(
+        label="Stratégie",
+        options=STRATEGY_OPTIONS,
+        index=0,
+        label_visibility="collapsed",
+    )
+    selected_model = STRATEGY_TO_MODEL[strategy]
 
-    _default_thresh = OPTIMAL_THRESHOLDS.get(_THRESH_KEY.get(selected_model, ""), 0.50)
-    threshold = st.slider(
-        "Seuil de décision", 0.10, 0.90, _default_thresh, 0.05,
-        help="Seuil optimal F1 pré-chargé selon le modèle sélectionné",
+    # Contexte business du modèle sélectionné
+    ctx = MODEL_CONTEXT[selected_model]
+    st.markdown(
+        f'<div style="background:#1A1F2E;border-left:3px solid {ctx["color"]};'
+        f'border-radius:0 8px 8px 0;padding:10px 12px;margin:10px 0;font-size:0.78rem;'
+        f'color:#A0AEC0;line-height:1.6">{ctx["desc"]}</div>',
+        unsafe_allow_html=True,
     )
 
-    st.markdown('<hr style="margin:20px 0 12px">', unsafe_allow_html=True)
+    st.markdown('<hr style="margin:14px 0 10px">', unsafe_allow_html=True)
+
+    # Séparateur — sélecteur modèle complet pour onglet Comparaison
+    st.markdown(
+        '<div style="font-size:0.72rem;font-weight:600;text-transform:uppercase;'
+        'letter-spacing:0.08em;color:#718096;margin-bottom:6px">Seuil de décision</div>',
+        unsafe_allow_html=True,
+    )
+    _default_thresh = OPTIMAL_THRESHOLDS.get(_THRESH_KEY.get(selected_model, ""), 0.50)
+    threshold = st.slider(
+        "Seuil", 0.10, 0.90, _default_thresh, 0.05,
+        help="Seuil optimal F1 pré-chargé selon le modèle sélectionné",
+        label_visibility="collapsed",
+    )
+
+    st.markdown('<hr style="margin:14px 0 12px">', unsafe_allow_html=True)
     st.markdown("""
     <div style="font-size:0.78rem;color:#4A5568;line-height:1.8">
         <b style="color:#718096">Projet</b> EFREI M1<br>
         <b style="color:#718096">RNCP</b> 40875 — Bloc 2<br>
         <b style="color:#718096">Dataset</b> 10 000 clients SaaS<br>
-        <b style="color:#718096">Modèles</b> LogReg · RF · LGBM · MLP
+        <b style="color:#718096">Modèles</b> LogReg · RF+FE · LGBM · MLP
     </div>
     """, unsafe_allow_html=True)
 
 # ── Hero banner ───────────────────────────────────────────────────────────────
-st.markdown("""
+ctx = MODEL_CONTEXT[selected_model]
+st.markdown(f"""
 <div class="hero-banner">
     <div class="hero-title">⚡ Churn Intelligence Dashboard</div>
     <div class="hero-sub">Système multi-modèles de prédiction du risque client — EFREI M1 Data Engineering</div>
+    <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+        <span style="background:rgba(255,255,255,0.08);border:1px solid {ctx['color']};
+                     border-radius:999px;padding:4px 14px;font-size:0.82rem;
+                     color:{ctx['color']};font-weight:600">
+            {ctx['icon']} {ctx['title']}
+        </span>
+        <span style="color:#64748B;font-size:0.8rem">{ctx['seuil_msg']} · seuil actif : {threshold:.0%}</span>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -587,21 +672,35 @@ with tab2:
             fig_gauge.update_layout(**PLOTLY_THEME, height=220)
             r4.plotly_chart(fig_gauge, use_container_width=True)
 
-            # SHAP
-            if selected_model in ("LightGBM", "Random Forest"):
+            # Info contextuelle modèle
+            ctx_local = MODEL_CONTEXT.get(selected_model)
+            if ctx_local:
+                st.info(
+                    f"{ctx_local['icon']} **{ctx_local['title']}** — {ctx_local['seuil_msg']}  \n"
+                    f"{ctx_local['desc']}",
+                    icon=None,
+                )
+
+            # SHAP selon modèle sélectionné
+            if selected_model == "LightGBM":
                 shap_data = get_lgbm_shap()
-                if shap_data is not None:
-                    try:
-                        expl = explain_single(pipe, client_row, shap_data)
-                        fig  = shap_bar_plotly(
-                            expl["shap_values_row"], expl["feature_names"],
-                            proba, expl["expected_value"],
-                        )
-                        st.plotly_chart(fig, use_container_width=True)
-                        st.caption("🔴 Rouge = pousse vers le churn  ·  🔵 Bleu = protège du churn")
-                    except Exception as e:
-                        st.warning(f"SHAP indisponible : {e}")
+            elif selected_model == "Random Forest":
+                shap_data = get_rf_shap()
             else:
+                shap_data = None
+
+            if shap_data is not None:
+                try:
+                    expl = explain_single(pipe, client_row, shap_data)
+                    fig  = shap_bar_plotly(
+                        expl["shap_values_row"], expl["feature_names"],
+                        proba, expl["expected_value"],
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+                    st.caption("🔴 Rouge = pousse vers le churn  ·  🔵 Bleu = protège du churn")
+                except Exception as e:
+                    st.warning(f"SHAP indisponible : {e}")
+            elif selected_model not in ("LightGBM", "Random Forest"):
                 st.info("Explication SHAP disponible pour LightGBM et Random Forest.")
 
 
@@ -666,6 +765,38 @@ with tab3:
     fig.update_xaxes(title_text="Recall", row=1, col=2)
     fig.update_yaxes(title_text="Précision", row=1, col=2)
     st.plotly_chart(fig, use_container_width=True)
+
+    # Recommandation stratégique
+    st.markdown('<p class="section-title">Recommandation stratégique</p>', unsafe_allow_html=True)
+    col_r1, col_r2 = st.columns(2)
+    with col_r1:
+        st.markdown("""
+        <div style="background:#1E2130;border:1px solid #818CF8;border-radius:12px;padding:16px">
+            <div style="color:#818CF8;font-weight:700;font-size:0.95rem">⚖️ LightGBM — F1 équilibré</div>
+            <div style="color:#A0AEC0;font-size:0.82rem;margin-top:8px;line-height:1.6">
+                <b>Pipeline</b> : preprocessor → LGBMClassifier<br>
+                <b>Avantage</b> : meilleur équilibre précision/recall<br>
+                <b>Usage</b> : campagnes CRM à budget limité<br>
+                <b>Seuil optimal F1</b> : 0.47
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+    with col_r2:
+        st.markdown("""
+        <div style="background:#1E2130;border:1px solid #34D399;border-radius:12px;padding:16px">
+            <div style="color:#34D399;font-weight:700;font-size:0.95rem">🎯 Random Forest — Recall-first</div>
+            <div style="color:#A0AEC0;font-size:0.82rem;margin-top:8px;line-height:1.6">
+                <b>Pipeline</b> : FeatureEngineer → preprocessor → RandomForest<br>
+                <b>7 features dérivées</b> : engagement_score, payment_failure_rate,
+                support_ratio, resolution_efficiency, has_payment_issues,
+                is_long_term, low_nps_high_support<br>
+                <b>Usage</b> : programme rétention large (recall maximisé)<br>
+                <b>Seuil optimal</b> : 0.53
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
     # SHAP importance
     st.markdown('<p class="section-title">Feature Importance SHAP — LightGBM</p>', unsafe_allow_html=True)
