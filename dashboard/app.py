@@ -1,12 +1,6 @@
 """
 Dashboard Streamlit — Churn Intelligence
 Projet EFREI M1 — RNCP40875 Bloc 2
-
-Livrables EF4 :
-  - KPIs business (churn rate, revenu à risque, segmentation)
-  - Prédiction individuelle + explication SHAP
-  - Simulation "what-if" sur les leviers métier
-  - Comparaison des 4 modèles (métriques + courbes)
 """
 
 import sys
@@ -14,16 +8,17 @@ import warnings
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")   # backend non-interactif — DOIT être avant pyplot
-import matplotlib.pyplot as plt
+matplotlib.use("Agg")
 import numpy as np
 import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 import joblib
 
 warnings.filterwarnings("ignore")
 
-# ── Project path ───────────────────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -31,16 +26,137 @@ from src.config import DATA_RAW, MODELS_DIR, RANDOM_STATE
 from src.evaluation.metrics import compute_metrics
 from src.interpretability.shap_analysis import explain_single, get_shap_values, get_top_features
 
-# ── Page config ────────────────────────────────────────────────────────────────
+# ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Churn Intelligence Dashboard",
-    page_icon="📊",
+    page_title="Churn Intelligence",
+    page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ── Feature metadata ───────────────────────────────────────────────────────────
-FEATURE_RANGES: dict = {
+# ── CSS ───────────────────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+/* ── Google Font ── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+
+/* ── Background ── */
+.stApp { background: #0F1117; color: #E2E8F0; }
+
+/* ── Sidebar ── */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #1A1F2E 0%, #141824 100%);
+    border-right: 1px solid #2D3748;
+}
+[data-testid="stSidebar"] * { color: #CBD5E0 !important; }
+
+/* ── KPI Cards ── */
+.kpi-card {
+    background: linear-gradient(135deg, #1E2130 0%, #252A3A 100%);
+    border: 1px solid #2D3748;
+    border-radius: 16px;
+    padding: 20px 24px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+.kpi-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 6px 0;
+}
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #718096;
+}
+.kpi-delta {
+    font-size: 0.8rem;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* ── Risk Badge ── */
+.risk-low    { background:#0D2B1F; color:#34D399; border:1px solid #065F46;
+               border-radius:999px; padding:6px 16px; font-weight:600; }
+.risk-medium { background:#2D1F00; color:#FBBF24; border:1px solid #92400E;
+               border-radius:999px; padding:6px 16px; font-weight:600; }
+.risk-high   { background:#2D0F0F; color:#F87171; border:1px solid #7F1D1D;
+               border-radius:999px; padding:6px 16px; font-weight:600; }
+
+/* ── Section header ── */
+.section-title {
+    font-size: 1.1rem; font-weight: 600; color: #A0AEC0;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin: 24px 0 12px 0; padding-bottom: 8px;
+    border-bottom: 1px solid #2D3748;
+}
+
+/* ── Tabs ── */
+[data-testid="stTabs"] button {
+    font-weight: 500; font-size: 0.9rem; color: #718096;
+}
+[data-testid="stTabs"] button[aria-selected="true"] {
+    color: #818CF8 !important;
+    border-bottom-color: #818CF8 !important;
+}
+
+/* ── Form / Inputs ── */
+[data-testid="stSlider"] > div > div { color: #818CF8; }
+.stSelectbox > div { border-color: #2D3748 !important; background: #1A1F2E; }
+
+/* ── Plotly charts dark override ── */
+.js-plotly-plot .plotly { border-radius: 12px; }
+
+/* ── Banner ── */
+.hero-banner {
+    background: linear-gradient(135deg, #312E81 0%, #1E3A5F 50%, #1A202C 100%);
+    border-radius: 20px;
+    padding: 32px 40px;
+    margin-bottom: 28px;
+    border: 1px solid #3730A3;
+}
+.hero-title {
+    font-size: 2.2rem; font-weight: 800;
+    background: linear-gradient(90deg, #818CF8, #38BDF8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-sub { color: #94A3B8; font-size: 0.95rem; margin-top: 6px; }
+
+/* ── Dataframe ── */
+[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+
+/* ── Divider ── */
+hr { border-color: #2D3748 !important; }
+</style>
+""", unsafe_allow_html=True)
+
+# ── Plotly dark template ───────────────────────────────────────────────────────
+PLOTLY_THEME = dict(
+    template="plotly_dark",
+    paper_bgcolor="#1E2130",
+    plot_bgcolor="#1E2130",
+    font=dict(family="Inter", color="#CBD5E0"),
+    margin=dict(l=16, r=16, t=40, b=16),
+)
+
+PALETTE = {
+    "LightGBM":         "#818CF8",   # indigo
+    "Random Forest":    "#34D399",   # emerald
+    "LogReg (baseline)":"#38BDF8",   # sky
+    "MLP":              "#F472B6",   # pink
+}
+
+# ── Feature metadata ──────────────────────────────────────────────────────────
+FEATURE_RANGES = {
     "age":                  (18,    74,    46),
     "tenure_months":        (1,     59,    30),
     "monthly_logins":       (0,     54,    20),
@@ -62,7 +178,7 @@ FEATURE_RANGES: dict = {
     "referral_count":       (0,     7,     1),
 }
 
-CATEGORICAL_OPTIONS: dict = {
+CATEGORICAL_OPTIONS = {
     "gender":               ["Female", "Male"],
     "country":              ["Australia", "Bangladesh", "Canada", "Germany", "India", "UK", "USA"],
     "city":                 ["Berlin", "Delhi", "Dhaka", "London", "New York", "Sydney", "Toronto"],
@@ -76,25 +192,15 @@ CATEGORICAL_OPTIONS: dict = {
     "survey_response":      ["Neutral", "Satisfied", "Unsatisfied"],
 }
 
-# Features non incluses dans les formulaires (identifiant)
-EXCLUDE_COLS = {"customer_id", "churn"}
-
-MODEL_COLORS = {
-    "LightGBM": "#FF6B35",
-    "Random Forest": "#5CB85C",
-    "LogReg (baseline)": "#2196F3",
-    "MLP": "#9C27B0",
-}
-
 # ── Cached loaders ─────────────────────────────────────────────────────────────
 @st.cache_resource
 def load_models() -> dict:
     models = {}
     for name, fname in [
-        ("LightGBM",        "LightGBM.pkl"),
-        ("Random Forest",   "RandomForest.pkl"),
+        ("LightGBM",          "LightGBM.pkl"),
+        ("Random Forest",     "RandomForest.pkl"),
         ("LogReg (baseline)", "LogisticRegression.pkl"),
-        ("MLP",             "MLP.pkl"),
+        ("MLP",               "MLP.pkl"),
     ]:
         p = MODELS_DIR / fname
         if p.exists():
@@ -104,21 +210,17 @@ def load_models() -> dict:
                 pass
     return models
 
-
 @st.cache_data
 def load_raw() -> pd.DataFrame:
     return pd.read_csv(DATA_RAW)
-
 
 @st.cache_resource
 def get_test_split():
     from src.data.preprocessing import load_and_split
     return load_and_split()
 
-
 @st.cache_resource
 def get_lgbm_shap():
-    """Pré-calcul des valeurs SHAP LightGBM (300 observations du test set)."""
     models = load_models()
     if "LightGBM" not in models:
         return None
@@ -127,7 +229,6 @@ def get_lgbm_shap():
         return get_shap_values(models["LightGBM"], X_test, n_samples=300)
     except Exception:
         return None
-
 
 @st.cache_data
 def compute_all_metrics() -> pd.DataFrame:
@@ -141,453 +242,553 @@ def compute_all_metrics() -> pd.DataFrame:
             results.append(m)
         except Exception:
             pass
-    if not results:
-        return pd.DataFrame()
-    return pd.DataFrame(results).set_index("model")
+    return pd.DataFrame(results).set_index("model") if results else pd.DataFrame()
 
-
-# ── Helper functions ───────────────────────────────────────────────────────────
+# ── Helpers ───────────────────────────────────────────────────────────────────
 def build_default_row() -> dict:
-    """Ligne client avec les valeurs médianes / modes."""
     row = {feat: med for feat, (_, _, med) in FEATURE_RANGES.items()}
     for feat, opts in CATEGORICAL_OPTIONS.items():
         row[feat] = opts[0]
     return row
 
+def kpi_card(value: str, label: str, color: str = "#818CF8", delta: str = "") -> str:
+    delta_html = f'<div class="kpi-delta" style="color:{color}">{delta}</div>' if delta else ""
+    return f"""
+    <div class="kpi-card">
+        <div class="kpi-label">{label}</div>
+        <div class="kpi-value" style="color:{color}">{value}</div>
+        {delta_html}
+    </div>"""
 
-def risk_badge(proba: float) -> str:
+def risk_html(proba: float) -> str:
     if proba < 0.30:
-        return "🟢 Risque faible"
+        return '<span class="risk-low">● Risque faible</span>'
     if proba < 0.60:
-        return "🟡 Risque modéré"
-    return "🔴 Risque élevé"
+        return '<span class="risk-medium">● Risque modéré</span>'
+    return '<span class="risk-high">● Risque élevé</span>'
 
+def shap_bar_plotly(shap_row, feat_names, proba, base_val) -> go.Figure:
+    idx = np.argsort(np.abs(shap_row))[::-1][:12]
+    names = [feat_names[i] for i in idx][::-1]
+    vals  = shap_row[idx][::-1]
+    colors = ["#EF4444" if v > 0 else "#38BDF8" for v in vals]
 
-def plot_shap_waterfall(shap_row, feat_names, proba, base_val, title="") -> plt.Figure:
-    top_idx   = np.argsort(np.abs(shap_row))[::-1][:12]
-    top_names = [feat_names[i] for i in top_idx]
-    top_vals  = shap_row[top_idx]
-
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    colors = ["#E8835A" if v > 0 else "#2196F3" for v in top_vals[::-1]]
-    ax.barh(range(12), top_vals[::-1], color=colors, alpha=0.85, height=0.7)
-    ax.set_yticks(range(12))
-    ax.set_yticklabels(top_names[::-1], fontsize=9)
-    ax.axvline(0, color="k", lw=0.8)
-    ax.set_xlabel("Valeur SHAP (rouge = pousse vers churn, bleu = protège)")
-    ax.set_title(
-        f"{title}\nProba churn = {proba:.3f}  |  Base = {base_val:.3f}",
-        fontsize=10, fontweight="bold",
+    fig = go.Figure(go.Bar(
+        x=vals, y=names, orientation="h",
+        marker_color=colors,
+        text=[f"{v:+.3f}" for v in vals],
+        textposition="outside",
+        textfont=dict(size=11),
+    ))
+    fig.update_layout(
+        **PLOTLY_THEME,
+        title=dict(
+            text=f"Explication SHAP  ·  Proba churn = <b>{proba:.1%}</b>  ·  Base = {base_val:.3f}",
+            font=dict(size=14), x=0,
+        ),
+        xaxis_title="Valeur SHAP",
+        height=420,
+        showlegend=False,
     )
-    plt.tight_layout()
+    fig.add_vline(x=0, line_color="#4A5568", line_width=1)
     return fig
 
+# ── Sidebar ───────────────────────────────────────────────────────────────────
+with st.sidebar:
+    st.markdown("### ⚡ Churn Intelligence")
+    st.markdown('<hr style="margin:8px 0 20px">', unsafe_allow_html=True)
 
-def plot_roc_pr(models_dict, X_test, y_test) -> plt.Figure:
-    from sklearn.metrics import roc_curve, precision_recall_curve, average_precision_score, auc
+    available_models = list(load_models().keys())
+    selected_model = st.selectbox("Modèle actif", available_models, index=0)
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+    threshold = st.slider(
+        "Seuil de décision", 0.10, 0.90, 0.50, 0.05,
+        help="Probabilité au-delà de laquelle le client est classé churner",
+    )
 
-    ax = axes[0]
-    for name, pipe in models_dict.items():
-        try:
-            y_proba = pipe.predict_proba(X_test)[:, 1]
-            fpr, tpr, _ = roc_curve(y_test, y_proba)
-            ax.plot(fpr, tpr, color=MODEL_COLORS.get(name, "gray"),
-                    lw=2, label=f"{name} (AUC={auc(fpr,tpr):.3f})")
-        except Exception:
-            pass
-    ax.plot([0, 1], [0, 1], "k--", lw=1)
-    ax.set_xlabel("FPR") ; ax.set_ylabel("TPR")
-    ax.set_title("Courbes ROC", fontweight="bold")
-    ax.legend(fontsize=8)
+    st.markdown('<hr style="margin:20px 0 12px">', unsafe_allow_html=True)
+    st.markdown("""
+    <div style="font-size:0.78rem;color:#4A5568;line-height:1.8">
+        <b style="color:#718096">Projet</b> EFREI M1<br>
+        <b style="color:#718096">RNCP</b> 40875 — Bloc 2<br>
+        <b style="color:#718096">Dataset</b> 10 000 clients SaaS<br>
+        <b style="color:#718096">Modèles</b> LogReg · RF · LGBM · MLP
+    </div>
+    """, unsafe_allow_html=True)
 
-    ax = axes[1]
-    ax.axhline(y_test.mean(), color="k", ls="--", lw=1,
-               label=f"Baseline ({y_test.mean():.3f})")
-    for name, pipe in models_dict.items():
-        try:
-            y_proba = pipe.predict_proba(X_test)[:, 1]
-            prec, rec, _ = precision_recall_curve(y_test, y_proba)
-            pr_auc = average_precision_score(y_test, y_proba)
-            ax.plot(rec, prec, color=MODEL_COLORS.get(name, "gray"),
-                    lw=2, label=f"{name} (PR-AUC={pr_auc:.3f})")
-        except Exception:
-            pass
-    ax.set_xlabel("Recall") ; ax.set_ylabel("Précision")
-    ax.set_title("Courbes Precision-Recall", fontweight="bold")
-    ax.legend(fontsize=8)
+# ── Hero banner ───────────────────────────────────────────────────────────────
+st.markdown("""
+<div class="hero-banner">
+    <div class="hero-title">⚡ Churn Intelligence Dashboard</div>
+    <div class="hero-sub">Système multi-modèles de prédiction du risque client — EFREI M1 Data Engineering</div>
+</div>
+""", unsafe_allow_html=True)
 
-    plt.tight_layout()
-    return fig
-
-
-# ── Sidebar ────────────────────────────────────────────────────────────────────
-st.sidebar.title("⚙️ Configuration")
-available_models = list(load_models().keys())
-selected_model = st.sidebar.selectbox(
-    "Modèle actif",
-    options=available_models,
-    index=0,
-)
-threshold = st.sidebar.slider(
-    "Seuil de décision",
-    min_value=0.1, max_value=0.9, value=0.5, step=0.05,
-    help="Seuil au-delà duquel le client est classé 'churner'.",
-)
-st.sidebar.markdown("---")
-st.sidebar.markdown(
-    "**Projet** : EFREI M1 — RNCP40875  \n"
-    "**Dataset** : 10 000 clients SaaS  \n"
-    "**Modèles** : LogReg · RF · LightGBM · MLP"
-)
-
-# ── Tabs ───────────────────────────────────────────────────────────────────────
+# ── Tabs ──────────────────────────────────────────────────────────────────────
 tab1, tab2, tab3, tab4 = st.tabs([
-    "📊 Vue d'ensemble",
-    "🔍 Prédiction client",
-    "📈 Comparaison modèles",
-    "🎛️ Simulation",
+    "📊  Vue d'ensemble",
+    "🔍  Prédiction client",
+    "📈  Comparaison modèles",
+    "🎛️  Simulation",
 ])
 
-# ════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 # TAB 1 — Vue d'ensemble
-# ════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 with tab1:
-    st.header("Vue d'ensemble — KPIs Business")
     df = load_raw()
+    churners     = df[df["churn"] == 1]
+    non_churners = df[df["churn"] == 0]
+    rev_risk     = churners["total_revenue"].sum()
+    rev_safe     = non_churners["total_revenue"].sum()
+    churn_rate   = df["churn"].mean()
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total clients", f"{len(df):,}")
-    c2.metric("Taux de churn", f"{df['churn'].mean()*100:.1f}%")
-    rev_at_risk = df[df["churn"] == 1]["total_revenue"].sum()
-    rev_safe    = df[df["churn"] == 0]["total_revenue"].sum()
-    c3.metric("Revenu à risque", f"${rev_at_risk:,.0f}")
-    c4.metric("Revenu sécurisé", f"${rev_safe:,.0f}")
+    # ── KPIs ──────────────────────────────────────────────────────────────────
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.markdown(kpi_card(f"{len(df):,}", "Total clients", "#818CF8"), unsafe_allow_html=True)
+    c2.markdown(kpi_card(f"{churn_rate:.1%}", "Taux de churn", "#F87171", "↑ classe minoritaire"), unsafe_allow_html=True)
+    c3.markdown(kpi_card(f"${rev_risk:,.0f}", "Revenu à risque", "#FBBF24"), unsafe_allow_html=True)
+    c4.markdown(kpi_card(f"${rev_safe:,.0f}", "Revenu sécurisé", "#34D399"), unsafe_allow_html=True)
+    c5.markdown(kpi_card(f"{len(churners):,}", "Churners détectés", "#F472B6"), unsafe_allow_html=True)
 
-    st.markdown("---")
+    st.markdown("<div style='height:24px'></div>", unsafe_allow_html=True)
+
+    # ── Charts row 1 ──────────────────────────────────────────────────────────
     col_l, col_r = st.columns(2)
 
     with col_l:
-        st.subheader("Distribution churn par segment")
-        fig, ax = plt.subplots(figsize=(6, 3.5))
-        seg_churn = (
-            df.groupby("customer_segment")["churn"]
-            .agg(["mean", "count"])
-            .rename(columns={"mean": "churn_rate", "count": "n"})
-            .sort_values("churn_rate", ascending=False)
+        st.markdown('<p class="section-title">Churn par segment client</p>', unsafe_allow_html=True)
+        seg = (df.groupby("customer_segment")["churn"]
+               .agg(["mean","count"])
+               .rename(columns={"mean":"rate","count":"n"})
+               .reset_index()
+               .sort_values("rate", ascending=False))
+        fig = px.bar(
+            seg, x="customer_segment", y="rate",
+            color="rate",
+            color_continuous_scale=["#34D399","#FBBF24","#EF4444"],
+            text=seg["rate"].apply(lambda x: f"{x:.1%}"),
+            custom_data=["n"],
         )
-        bars = ax.bar(
-            seg_churn.index, seg_churn["churn_rate"] * 100,
-            color=["#e74c3c", "#e67e22", "#3498db"], alpha=0.85,
+        fig.update_traces(
+            textposition="outside",
+            hovertemplate="<b>%{x}</b><br>Taux churn : %{y:.1%}<br>N clients : %{customdata[0]:,}<extra></extra>",
         )
-        ax.axhline(df["churn"].mean() * 100, color="k", ls="--", lw=1.5,
-                   label=f"Moy. ({df['churn'].mean()*100:.1f}%)")
-        for bar, (_, row) in zip(bars, seg_churn.iterrows()):
-            ax.text(bar.get_x() + bar.get_width() / 2,
-                    bar.get_height() + 0.3,
-                    f"{row['churn_rate']*100:.1f}%\nn={row['n']:,}",
-                    ha="center", fontsize=9)
-        ax.set_ylabel("Taux de churn (%)") ; ax.legend()
-        ax.set_title("Churn par segment client", fontweight="bold")
-        plt.tight_layout()
-        st.pyplot(fig) ; plt.close()
+        fig.add_hline(y=churn_rate, line_dash="dash", line_color="#718096",
+                      annotation_text=f"Moyenne {churn_rate:.1%}", annotation_position="top right")
+        fig.update_layout(**PLOTLY_THEME, height=310, showlegend=False,
+                          coloraxis_showscale=False,
+                          yaxis_tickformat=".0%", yaxis_title="Taux de churn")
+        st.plotly_chart(fig, use_container_width=True)
 
     with col_r:
-        st.subheader("Churn par type de contrat")
-        fig, ax = plt.subplots(figsize=(6, 3.5))
-        ct_churn = (
-            df.groupby("contract_type")["churn"]
-            .agg(["mean", "count"])
-            .sort_values("mean", ascending=False)
+        st.markdown('<p class="section-title">Churn par type de contrat</p>', unsafe_allow_html=True)
+        ct = (df.groupby("contract_type")["churn"]
+              .agg(["mean","count"])
+              .reset_index()
+              .sort_values("mean"))
+        fig = px.bar(
+            ct, y="contract_type", x="mean",
+            orientation="h",
+            color="mean",
+            color_continuous_scale=["#34D399","#FBBF24","#EF4444"],
+            text=ct["mean"].apply(lambda x: f"{x:.1%}"),
         )
-        ax.barh(ct_churn.index, ct_churn["mean"] * 100,
-                color=["#e74c3c", "#e67e22", "#2ecc71"], alpha=0.85)
-        for i, (_, row) in enumerate(ct_churn.iterrows()):
-            ax.text(row["mean"] * 100 + 0.2, i,
-                    f"{row['mean']*100:.1f}% (n={row['count']:,})",
-                    va="center", fontsize=9)
-        ax.set_xlabel("Taux de churn (%)") ; ax.set_xlim(0, 20)
-        ax.set_title("Churn par type de contrat", fontweight="bold")
-        plt.tight_layout()
-        st.pyplot(fig) ; plt.close()
+        fig.update_traces(textposition="outside")
+        fig.update_layout(**PLOTLY_THEME, height=310, showlegend=False,
+                          coloraxis_showscale=False,
+                          xaxis_tickformat=".0%", xaxis_title="Taux de churn",
+                          yaxis_title="")
+        st.plotly_chart(fig, use_container_width=True)
 
-    st.markdown("---")
-    st.subheader("Performance du modèle sélectionné")
+    # ── Charts row 2 ──────────────────────────────────────────────────────────
+    col_a, col_b = st.columns(2)
+
+    with col_a:
+        st.markdown('<p class="section-title">Distribution CSAT Score</p>', unsafe_allow_html=True)
+        fig = px.histogram(
+            df, x="csat_score", color="churn",
+            barmode="overlay", nbins=9,
+            color_discrete_map={0: "#34D399", 1: "#EF4444"},
+            labels={"churn": "Churn", "csat_score": "CSAT Score"},
+            opacity=0.75,
+        )
+        fig.update_layout(**PLOTLY_THEME, height=280,
+                          legend=dict(title="Churn", x=0.75, y=0.95))
+        st.plotly_chart(fig, use_container_width=True)
+
+    with col_b:
+        st.markdown('<p class="section-title">Revenu à risque par segment</p>', unsafe_allow_html=True)
+        rev_seg = (churners.groupby("customer_segment")["total_revenue"]
+                   .sum().reset_index()
+                   .sort_values("total_revenue", ascending=False))
+        fig = px.pie(
+            rev_seg, values="total_revenue", names="customer_segment",
+            color_discrete_sequence=["#818CF8","#38BDF8","#F472B6"],
+            hole=0.55,
+        )
+        fig.update_traces(textposition="outside", textinfo="percent+label")
+        fig.update_layout(**PLOTLY_THEME, height=280, showlegend=False)
+        st.plotly_chart(fig, use_container_width=True)
+
+    # ── Métriques modèle actif ─────────────────────────────────────────────────
+    st.markdown('<p class="section-title">Performance du modèle sélectionné</p>', unsafe_allow_html=True)
     metrics_df = compute_all_metrics()
     if not metrics_df.empty and selected_model in metrics_df.index:
         m = metrics_df.loc[selected_model]
-        mc1, mc2, mc3, mc4, mc5, mc6 = st.columns(6)
-        mc1.metric("PR-AUC",    f"{m.get('pr_auc', 0):.3f}")
-        mc2.metric("ROC-AUC",   f"{m.get('roc_auc', 0):.3f}")
-        mc3.metric("Recall",    f"{m.get('recall', 0):.3f}")
-        mc4.metric("F1",        f"{m.get('f1', 0):.3f}")
-        mc5.metric("Précision", f"{m.get('precision', 0):.3f}")
-        mc6.metric("Accuracy",  f"{m.get('accuracy', 0):.3f}")
-        st.caption(f"Métriques calculées sur le test set (seuil = {threshold:.2f}) — modèle : {selected_model}")
+        m1,m2,m3,m4,m5,m6 = st.columns(6)
+        m1.markdown(kpi_card(f"{m.get('pr_auc',0):.3f}",  "PR-AUC",    "#818CF8"), unsafe_allow_html=True)
+        m2.markdown(kpi_card(f"{m.get('roc_auc',0):.3f}", "ROC-AUC",   "#38BDF8"), unsafe_allow_html=True)
+        m3.markdown(kpi_card(f"{m.get('recall',0):.3f}",  "Recall",    "#34D399"), unsafe_allow_html=True)
+        m4.markdown(kpi_card(f"{m.get('f1',0):.3f}",      "F1-Score",  "#FBBF24"), unsafe_allow_html=True)
+        m5.markdown(kpi_card(f"{m.get('precision',0):.3f}","Précision", "#F472B6"), unsafe_allow_html=True)
+        m6.markdown(kpi_card(f"{m.get('accuracy',0):.3f}", "Accuracy",  "#A78BFA"), unsafe_allow_html=True)
+        st.caption(f"Test set (n=2,000) · seuil = {threshold:.0%} · modèle : **{selected_model}**")
 
 
-# ════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 # TAB 2 — Prédiction individuelle
-# ════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 with tab2:
-    st.header("🔍 Prédiction individuelle")
-    st.caption("Renseignez les caractéristiques du client pour obtenir sa probabilité de churn et l'explication SHAP.")
+    st.markdown('<p class="section-title">Profil client — signaux clés (top SHAP)</p>', unsafe_allow_html=True)
 
-    # ── Formulaire ──────────────────────────────────────────────────────────
     with st.form("prediction_form"):
-        st.subheader("⭐ Signaux clés (top features SHAP)")
         k1, k2, k3, k4 = st.columns(4)
-        csat      = k1.slider("csat_score",         1.0, 5.0, 4.0, 0.5)
-        tenure    = k2.slider("tenure_months",       1,   59,  30)
-        pay_fail  = k3.slider("payment_failures",    0,   5,   0)
-        logins    = k4.slider("monthly_logins",      0,   54,  20)
+        csat     = k1.slider("⭐ CSAT Score",        1.0, 5.0, 4.0, 0.5)
+        tenure   = k2.slider("📅 Ancienneté (mois)", 1,   59,  30)
+        pay_fail = k3.slider("💳 Échecs paiement",   0,   5,   0)
+        logins   = k4.slider("🔑 Connexions/mois",   0,   54,  20)
 
-        st.subheader("📈 Usage & Engagement")
+        st.markdown('<p class="section-title">Usage & Engagement</p>', unsafe_allow_html=True)
         u1, u2, u3, u4 = st.columns(4)
-        active_days   = u1.slider("weekly_active_days",   0,    7,    3)
-        session_time  = u2.slider("avg_session_time",     1.0,  42.0, 15.0)
-        feat_used     = u3.slider("features_used",        1,    15,   5)
-        last_login    = u4.slider("last_login_days_ago",  0,    80,   6)
+        active_days  = u1.slider("weekly_active_days",   0,    7,    3)
+        session_time = u2.slider("avg_session_time",     1.0,  42.0, 15.0)
+        feat_used    = u3.slider("features_used",        1,    15,   5)
+        last_login   = u4.slider("last_login_days_ago",  0,    80,   6)
 
         u5, u6, u7, u8 = st.columns(4)
-        growth_rate   = u5.slider("usage_growth_rate",    -0.6, 0.5,  0.0, 0.05)
-        email_rate    = u6.slider("email_open_rate",      0.1,  0.9,  0.5, 0.05)
-        click_rate    = u7.slider("marketing_click_rate", 0.0,  0.5,  0.2, 0.05)
-        nps           = u8.slider("nps_score",            -100, 100,  19)
+        growth_rate  = u5.slider("usage_growth_rate",    -0.6, 0.5,  0.0, 0.05)
+        email_rate   = u6.slider("email_open_rate",      0.1,  0.9,  0.5, 0.05)
+        click_rate   = u7.slider("marketing_click_rate", 0.0,  0.5,  0.2, 0.05)
+        nps          = u8.slider("nps_score",            -100, 100,  19)
 
-        st.subheader("💰 Financier & Support")
+        st.markdown('<p class="section-title">Financier & Support</p>', unsafe_allow_html=True)
         f1, f2, f3, f4 = st.columns(4)
-        monthly_fee_v = f1.slider("monthly_fee",          10,   100,  30)
-        total_rev_v   = f2.slider("total_revenue",        10,   5900, 720)
-        tickets       = f3.slider("support_tickets",      0,    7,    1)
-        res_time      = f4.slider("avg_resolution_time",  1.0,  62.0, 24.0)
+        monthly_fee_v = f1.slider("monthly_fee",         10,   100,  30)
+        total_rev_v   = f2.slider("total_revenue",       10,   5900, 720)
+        tickets       = f3.slider("support_tickets",     0,    7,    1)
+        res_time      = f4.slider("avg_resolution_time", 1.0,  62.0, 24.0)
 
         f5, f6, f7 = st.columns(3)
-        esc_v   = f5.slider("escalations",               0,    4,    0)
-        age_v   = f6.slider("age",                        18,   74,   46)
-        ref_v   = f7.slider("referral_count",             0,    7,    1)
+        esc_v = f5.slider("escalations",  0, 4,  0)
+        age_v = f6.slider("age",          18, 74, 46)
+        ref_v = f7.slider("referral_count", 0, 7, 1)
 
-        with st.expander("🏷️ Profil & Contrat (détails)"):
+        with st.expander("🏷️  Profil & Contrat"):
             d1, d2, d3, d4 = st.columns(4)
-            gender_v   = d1.selectbox("gender",                CATEGORICAL_OPTIONS["gender"])
-            country_v  = d2.selectbox("country",               CATEGORICAL_OPTIONS["country"])
-            city_v     = d3.selectbox("city",                  CATEGORICAL_OPTIONS["city"])
-            segment_v  = d4.selectbox("customer_segment",      CATEGORICAL_OPTIONS["customer_segment"])
+            gender_v   = d1.selectbox("gender",           CATEGORICAL_OPTIONS["gender"])
+            country_v  = d2.selectbox("country",          CATEGORICAL_OPTIONS["country"])
+            city_v     = d3.selectbox("city",             CATEGORICAL_OPTIONS["city"])
+            segment_v  = d4.selectbox("customer_segment", CATEGORICAL_OPTIONS["customer_segment"])
 
             d5, d6, d7, d8 = st.columns(4)
-            signup_v   = d5.selectbox("signup_channel",        CATEGORICAL_OPTIONS["signup_channel"])
-            contract_v = d6.selectbox("contract_type",         CATEGORICAL_OPTIONS["contract_type"])
-            payment_v  = d7.selectbox("payment_method",        CATEGORICAL_OPTIONS["payment_method"])
-            discount_v = d8.selectbox("discount_applied",      CATEGORICAL_OPTIONS["discount_applied"])
+            signup_v   = d5.selectbox("signup_channel",   CATEGORICAL_OPTIONS["signup_channel"])
+            contract_v = d6.selectbox("contract_type",    CATEGORICAL_OPTIONS["contract_type"])
+            payment_v  = d7.selectbox("payment_method",   CATEGORICAL_OPTIONS["payment_method"])
+            discount_v = d8.selectbox("discount_applied", CATEGORICAL_OPTIONS["discount_applied"])
 
             d9, d10, d11 = st.columns(3)
-            price_inc_v   = d9.selectbox("price_increase_last_3m", CATEGORICAL_OPTIONS["price_increase_last_3m"])
-            complaint_v   = d10.selectbox("complaint_type",        CATEGORICAL_OPTIONS["complaint_type"])
-            survey_v      = d11.selectbox("survey_response",       CATEGORICAL_OPTIONS["survey_response"])
+            price_inc_v = d9.selectbox("price_increase_last_3m", CATEGORICAL_OPTIONS["price_increase_last_3m"])
+            complaint_v = d10.selectbox("complaint_type",        CATEGORICAL_OPTIONS["complaint_type"])
+            survey_v    = d11.selectbox("survey_response",       CATEGORICAL_OPTIONS["survey_response"])
 
-        submitted = st.form_submit_button("🔮 Prédire", use_container_width=True)
+        submitted = st.form_submit_button("⚡  Analyser ce client", use_container_width=True,
+                                          type="primary")
 
     if submitted:
-        # Construire la ligne client
         client_row = pd.DataFrame([{
-            "age":                  age_v,
-            "gender":               gender_v,
-            "country":              country_v,
-            "city":                 city_v,
-            "customer_segment":     segment_v,
-            "tenure_months":        tenure,
-            "signup_channel":       signup_v,
-            "contract_type":        contract_v,
-            "monthly_logins":       logins,
-            "weekly_active_days":   active_days,
-            "avg_session_time":     session_time,
-            "features_used":        feat_used,
-            "usage_growth_rate":    growth_rate,
-            "last_login_days_ago":  last_login,
-            "monthly_fee":          monthly_fee_v,
-            "total_revenue":        total_rev_v,
-            "payment_method":       payment_v,
-            "payment_failures":     pay_fail,
-            "discount_applied":     discount_v,
-            "price_increase_last_3m": price_inc_v,
-            "support_tickets":      tickets,
-            "avg_resolution_time":  res_time,
-            "complaint_type":       complaint_v,
-            "csat_score":           csat,
-            "escalations":          esc_v,
-            "email_open_rate":      email_rate,
-            "marketing_click_rate": click_rate,
-            "nps_score":            nps,
-            "survey_response":      survey_v,
-            "referral_count":       ref_v,
+            "age": age_v, "gender": gender_v, "country": country_v, "city": city_v,
+            "customer_segment": segment_v, "tenure_months": tenure,
+            "signup_channel": signup_v, "contract_type": contract_v,
+            "monthly_logins": logins, "weekly_active_days": active_days,
+            "avg_session_time": session_time, "features_used": feat_used,
+            "usage_growth_rate": growth_rate, "last_login_days_ago": last_login,
+            "monthly_fee": monthly_fee_v, "total_revenue": total_rev_v,
+            "payment_method": payment_v, "payment_failures": pay_fail,
+            "discount_applied": discount_v, "price_increase_last_3m": price_inc_v,
+            "support_tickets": tickets, "avg_resolution_time": res_time,
+            "complaint_type": complaint_v, "csat_score": csat, "escalations": esc_v,
+            "email_open_rate": email_rate, "marketing_click_rate": click_rate,
+            "nps_score": nps, "survey_response": survey_v, "referral_count": ref_v,
         }])
 
         models = load_models()
         pipe   = models.get(selected_model)
 
-        if pipe is None:
-            st.error(f"Modèle {selected_model} non disponible.")
-        else:
+        if pipe:
             proba = float(pipe.predict_proba(client_row)[0, 1])
             pred  = int(proba >= threshold)
 
-            # Résultat
-            r1, r2, r3 = st.columns([1, 1, 2])
-            r1.metric("Probabilité de churn", f"{proba:.1%}")
-            r2.metric("Décision (seuil {:.0%})".format(threshold),
-                      "🚨 CHURNER" if pred == 1 else "✅ Fidèle")
-            r3.info(risk_badge(proba))
+            st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
+            r1, r2, r3, r4 = st.columns([1.2, 1.2, 1, 2])
+            r1.markdown(kpi_card(f"{proba:.1%}", "Probabilité churn",
+                                 "#EF4444" if proba >= threshold else "#34D399"),
+                        unsafe_allow_html=True)
+            r2.markdown(kpi_card(
+                "🚨 CHURNER" if pred == 1 else "✅ Fidèle",
+                f"Seuil {threshold:.0%}",
+                "#EF4444" if pred == 1 else "#34D399",
+            ), unsafe_allow_html=True)
+            r3.markdown(f"<div style='padding-top:28px;text-align:center'>{risk_html(proba)}</div>",
+                        unsafe_allow_html=True)
 
-            # SHAP (uniquement pour les modèles à arbres)
+            # Gauge
+            fig_gauge = go.Figure(go.Indicator(
+                mode="gauge+number",
+                value=proba * 100,
+                number={"suffix": "%", "font": {"size": 28, "color": "#E2E8F0"}},
+                gauge={
+                    "axis":  {"range": [0, 100], "tickcolor": "#4A5568"},
+                    "bar":   {"color": "#EF4444" if proba > threshold else "#34D399"},
+                    "steps": [
+                        {"range": [0,  threshold*100*0.6], "color": "#0D2B1F"},
+                        {"range": [threshold*100*0.6, threshold*100], "color": "#2D1F00"},
+                        {"range": [threshold*100, 100], "color": "#2D0F0F"},
+                    ],
+                    "threshold": {"line": {"color": "#FBBF24", "width": 3},
+                                  "thickness": 0.75, "value": threshold * 100},
+                },
+            ))
+            fig_gauge.update_layout(**PLOTLY_THEME, height=220, margin=dict(l=20,r=20,t=20,b=10))
+            r4.plotly_chart(fig_gauge, use_container_width=True)
+
+            # SHAP
             if selected_model in ("LightGBM", "Random Forest"):
                 shap_data = get_lgbm_shap()
                 if shap_data is not None:
                     try:
                         expl = explain_single(pipe, client_row, shap_data)
-                        fig  = plot_shap_waterfall(
-                            expl["shap_values_row"],
-                            expl["feature_names"],
-                            proba,
-                            expl["expected_value"],
-                            title="Explication SHAP — Contribution de chaque feature",
+                        fig  = shap_bar_plotly(
+                            expl["shap_values_row"], expl["feature_names"],
+                            proba, expl["expected_value"],
                         )
-                        st.pyplot(fig) ; plt.close()
-                        st.caption("Rouge = pousse vers churn | Bleu = protège du churn")
+                        st.plotly_chart(fig, use_container_width=True)
+                        st.caption("🔴 Rouge = pousse vers le churn  ·  🔵 Bleu = protège du churn")
                     except Exception as e:
-                        st.warning(f"Explication SHAP indisponible : {e}")
+                        st.warning(f"SHAP indisponible : {e}")
             else:
-                st.info("Explication SHAP disponible uniquement pour LightGBM et Random Forest.")
+                st.info("Explication SHAP disponible pour LightGBM et Random Forest.")
 
 
-# ════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 # TAB 3 — Comparaison des modèles
-# ════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
 with tab3:
-    st.header("📈 Comparaison des modèles")
-
     metrics_df = compute_all_metrics()
-    if not metrics_df.empty:
-        display_cols = ["pr_auc", "roc_auc", "recall", "f1", "precision", "accuracy", "fit_time_s"]
-        cols_present = [c for c in display_cols if c in metrics_df.columns]
-
-        st.subheader("Tableau comparatif")
-        st.dataframe(
-            metrics_df[cols_present].round(4).style
-            .highlight_max(subset=[c for c in ["pr_auc","roc_auc","recall","f1"] if c in cols_present],
-                           color="#c6efce")
-            .highlight_min(subset=[c for c in ["fit_time_s"] if c in cols_present],
-                           color="#c6efce"),
-            use_container_width=True,
-        )
-
-        st.caption("✅ Vert = meilleure valeur sur la colonne")
-        st.markdown("**Métriques prioritaires** : Recall > F1 > PR-AUC (coût asymétrique : churn non détecté = revenu perdu)")
-
-    st.markdown("---")
-    st.subheader("Courbes ROC et Precision-Recall")
-    models = load_models()
+    models     = load_models()
     _, X_test, _, y_test = get_test_split()
-    if models:
-        fig = plot_roc_pr(models, X_test, y_test)
-        st.pyplot(fig) ; plt.close()
 
-    st.markdown("---")
-    st.subheader("Feature Importance — SHAP (LightGBM)")
+    # Tableau
+    st.markdown('<p class="section-title">Tableau comparatif</p>', unsafe_allow_html=True)
+    if not metrics_df.empty:
+        show_cols = ["pr_auc","roc_auc","recall","f1","precision","accuracy"]
+        cols_ok   = [c for c in show_cols if c in metrics_df.columns]
+        st.dataframe(
+            metrics_df[cols_ok].round(4).style
+            .highlight_max(subset=[c for c in ["pr_auc","roc_auc","recall","f1"] if c in cols_ok],
+                           color="#1A2E1A")
+            .format("{:.4f}"),
+            use_container_width=True, height=210,
+        )
+        st.caption("✅ Vert = meilleure valeur · Métrique prioritaire : **Recall** (faux négatif = revenu perdu)")
+
+    # ROC + PR
+    st.markdown('<p class="section-title">Courbes ROC & Precision-Recall</p>', unsafe_allow_html=True)
+    from sklearn.metrics import roc_curve, precision_recall_curve, average_precision_score, auc
+
+    fig = make_subplots(rows=1, cols=2,
+                        subplot_titles=("Courbe ROC", "Courbe Precision-Recall"))
+
+    for name, pipe in models.items():
+        try:
+            y_proba = pipe.predict_proba(X_test)[:, 1]
+            color   = PALETTE.get(name, "#888")
+
+            fpr, tpr, _ = roc_curve(y_test, y_proba)
+            roc_auc_val = auc(fpr, tpr)
+            fig.add_trace(go.Scatter(
+                x=fpr, y=tpr, mode="lines", name=f"{name} (AUC={roc_auc_val:.3f})",
+                line=dict(color=color, width=2.5),
+                hovertemplate=f"{name}<br>FPR=%{{x:.3f}}<br>TPR=%{{y:.3f}}<extra></extra>",
+            ), row=1, col=1)
+
+            prec, rec, _ = precision_recall_curve(y_test, y_proba)
+            pr_auc_val   = average_precision_score(y_test, y_proba)
+            fig.add_trace(go.Scatter(
+                x=rec, y=prec, mode="lines", name=f"{name} (PR={pr_auc_val:.3f})",
+                line=dict(color=color, width=2.5), showlegend=False,
+                hovertemplate=f"{name}<br>Recall=%{{x:.3f}}<br>Prec=%{{y:.3f}}<extra></extra>",
+            ), row=1, col=2)
+        except Exception:
+            pass
+
+    fig.add_trace(go.Scatter(x=[0,1], y=[0,1], mode="lines", name="Aléatoire",
+                             line=dict(color="#4A5568", dash="dash"), showlegend=False), row=1, col=1)
+    fig.add_hline(y=y_test.mean(), line_dash="dash", line_color="#4A5568", row=1, col=2)
+    fig.update_layout(**PLOTLY_THEME, height=400, legend=dict(x=0.52, y=0.05))
+    fig.update_xaxes(title_text="FPR", row=1, col=1)
+    fig.update_yaxes(title_text="TPR", row=1, col=1)
+    fig.update_xaxes(title_text="Recall", row=1, col=2)
+    fig.update_yaxes(title_text="Précision", row=1, col=2)
+    st.plotly_chart(fig, use_container_width=True)
+
+    # SHAP importance
+    st.markdown('<p class="section-title">Feature Importance SHAP — LightGBM</p>', unsafe_allow_html=True)
     shap_data = get_lgbm_shap()
     if shap_data is not None:
         top_f = get_top_features(shap_data, n=15)
-        fig, ax = plt.subplots(figsize=(8, 5))
-        colors = plt.cm.RdYlGn_r(np.linspace(0.1, 0.9, len(top_f)))
-        ax.barh(top_f["feature"][::-1], top_f["mean_abs_shap"][::-1],
-                color=colors, alpha=0.85)
-        ax.set_xlabel("|mean SHAP|") ; ax.set_title("Feature Importance SHAP — LightGBM", fontweight="bold")
-        plt.tight_layout()
-        st.pyplot(fig) ; plt.close()
+        fig = px.bar(
+            top_f.sort_values("mean_abs_shap"),
+            x="mean_abs_shap", y="feature",
+            orientation="h",
+            color="mean_abs_shap",
+            color_continuous_scale=["#1E3A5F","#818CF8","#EF4444"],
+            text=top_f.sort_values("mean_abs_shap")["mean_abs_shap"].apply(lambda x: f"{x:.4f}"),
+        )
+        fig.update_traces(textposition="outside")
+        fig.update_layout(**PLOTLY_THEME, height=460, showlegend=False,
+                          coloraxis_showscale=False,
+                          xaxis_title="|mean SHAP|", yaxis_title="")
+        st.plotly_chart(fig, use_container_width=True)
 
 
-# ════════════════════════════════════════════════════════════════════════════════
-# TAB 4 — Simulation "What-if"
-# ════════════════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════════════
+# TAB 4 — Simulation What-if
+# ══════════════════════════════════════════════════════════════════════════════
 with tab4:
-    st.header("🎛️ Simulation — Impact des leviers métier")
-    st.caption(
-        "Modifiez les leviers d'action identifiés par SHAP et observez l'impact "
-        "en temps réel sur la probabilité de churn. "
-        "Les autres features sont fixées à leur valeur médiane."
-    )
+    st.markdown("""
+    <p class="section-title">Simulation What-if — leviers d'action SHAP</p>
+    <p style="color:#718096;font-size:0.88rem;margin-bottom:20px">
+        Modifiez les 5 leviers identifiés par SHAP et observez l'impact en temps réel
+        sur la probabilité de churn. Les autres features restent à leur valeur médiane.
+    </p>
+    """, unsafe_allow_html=True)
 
-    st.info("**Top 5 leviers identifiés par SHAP** : csat_score, tenure_months, payment_failures, monthly_logins, total_revenue")
-
-    s1, s2 = st.columns(2)
+    s1, s2, s3 = st.columns([1, 1, 1])
     with s1:
-        sim_csat     = st.slider("⭐ CSAT Score",           1.0, 5.0, 4.0, 0.5,
-                                  help="1=très insatisfait, 5=très satisfait")
-        sim_tenure   = st.slider("📅 Ancienneté (mois)",    1,   59,  30,
-                                  help="Durée depuis l'inscription")
-        sim_payments = st.slider("💳 Échecs de paiement",   0,   5,   0,
-                                  help="Nombre d'échecs de paiement récents")
-
+        sim_csat     = st.slider("⭐ CSAT Score",         1.0, 5.0, 4.0, 0.5)
+        sim_tenure   = st.slider("📅 Ancienneté (mois)",  1,   59,  30)
     with s2:
-        sim_logins   = st.slider("🔑 Connexions / mois",    0,   54,  20,
-                                  help="Fréquence d'utilisation mensuelle")
-        sim_revenue  = st.slider("💰 Revenu total ($)",     10,  5900, 720,
-                                  help="Revenu total généré par ce client")
+        sim_payments = st.slider("💳 Échecs paiement",    0,   5,   0)
+        sim_logins   = st.slider("🔑 Connexions/mois",    0,   54,  20)
+    with s3:
+        sim_revenue  = st.slider("💰 Revenu total ($)",   10,  5900, 720)
 
-    # Construire la ligne avec defaults + simulation
     default_row = build_default_row()
     sim_row = pd.DataFrame([{**default_row,
-        "csat_score":       sim_csat,
-        "tenure_months":    sim_tenure,
-        "payment_failures": sim_payments,
-        "monthly_logins":   sim_logins,
-        "total_revenue":    sim_revenue,
+        "csat_score": sim_csat, "tenure_months": sim_tenure,
+        "payment_failures": sim_payments, "monthly_logins": sim_logins,
+        "total_revenue": sim_revenue,
     }])
 
     models = load_models()
     pipe   = models.get(selected_model)
-    if pipe is not None:
+
+    if pipe:
         proba_sim = float(pipe.predict_proba(sim_row)[0, 1])
         pred_sim  = int(proba_sim >= threshold)
 
-        pb1, pb2, pb3 = st.columns(3)
-        pb1.metric("Probabilité de churn", f"{proba_sim:.1%}")
-        pb2.metric("Décision",
-                   "🚨 CHURNER" if pred_sim == 1 else "✅ Fidèle")
-        pb3.markdown(f"### {risk_badge(proba_sim)}")
+        st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
+        col_g, col_m = st.columns([1, 1.8])
 
-        # Graphique de sensibilité : impact de csat_score sur le range complet
-        st.markdown("---")
-        st.subheader("Sensibilité à csat_score (toutes valeurs)")
-        csat_range = np.arange(1.0, 5.5, 0.5)
-        probas_csat = []
-        for csat_val in csat_range:
-            r = pd.DataFrame([{**default_row,
-                "csat_score":       csat_val,
-                "tenure_months":    sim_tenure,
-                "payment_failures": sim_payments,
-                "monthly_logins":   sim_logins,
-                "total_revenue":    sim_revenue,
-            }])
-            probas_csat.append(float(pipe.predict_proba(r)[0, 1]))
+        with col_g:
+            fig_gauge = go.Figure(go.Indicator(
+                mode="gauge+number+delta",
+                value=proba_sim * 100,
+                delta={"reference": 50, "relative": False,
+                       "increasing": {"color": "#EF4444"},
+                       "decreasing": {"color": "#34D399"}},
+                number={"suffix": "%", "font": {"size": 36, "color": "#E2E8F0"}},
+                title={"text": "Probabilité de churn", "font": {"color": "#94A3B8", "size": 14}},
+                gauge={
+                    "axis": {"range": [0, 100]},
+                    "bar":  {"color": "#EF4444" if proba_sim > threshold else "#34D399"},
+                    "steps": [
+                        {"range": [0, threshold*100*0.6], "color": "#0D2B1F"},
+                        {"range": [threshold*100*0.6, threshold*100], "color": "#2D1F00"},
+                        {"range": [threshold*100, 100], "color": "#2D0F0F"},
+                    ],
+                    "threshold": {"line": {"color": "#FBBF24", "width": 3},
+                                  "thickness": 0.75, "value": threshold * 100},
+                },
+            ))
+            fig_gauge.update_layout(**PLOTLY_THEME, height=280)
+            st.plotly_chart(fig_gauge, use_container_width=True)
+            st.markdown(
+                f"<div style='text-align:center;margin-top:-8px'>{risk_html(proba_sim)}</div>",
+                unsafe_allow_html=True,
+            )
 
-        fig, ax = plt.subplots(figsize=(8, 3.5))
-        ax.plot(csat_range, [p * 100 for p in probas_csat],
-                color="#FF6B35", lw=2.5, marker="o", markersize=6)
-        ax.axhline(threshold * 100, color="k", ls="--", lw=1.5,
-                   label=f"Seuil de décision ({threshold:.0%})")
-        ax.fill_between(csat_range, [p * 100 for p in probas_csat],
-                        threshold * 100, alpha=0.1, color="#e74c3c")
-        ax.set_xlabel("CSAT Score")
-        ax.set_ylabel("Probabilité de churn (%)")
-        ax.set_title(f"Impact du CSAT Score sur le churn — modèle {selected_model}",
-                     fontweight="bold")
-        ax.legend()
-        plt.tight_layout()
-        st.pyplot(fig) ; plt.close()
+        with col_m:
+            # Courbe de sensibilité csat_score
+            csat_range  = np.arange(1.0, 5.5, 0.25)
+            probas_csat = []
+            for v in csat_range:
+                r = pd.DataFrame([{**default_row,
+                    "csat_score": v, "tenure_months": sim_tenure,
+                    "payment_failures": sim_payments, "monthly_logins": sim_logins,
+                    "total_revenue": sim_revenue,
+                }])
+                probas_csat.append(float(pipe.predict_proba(r)[0, 1]) * 100)
 
-        st.caption(
-            "**Lecture** : à CSAT ≤ 2, la probabilité de churn dépasse le seuil de décision. "
-            "Un programme de satisfaction ciblé sur les clients CSAT ≤ 3 représente "
-            "le levier d'action prioritaire."
+            fig_sens = go.Figure()
+            fig_sens.add_trace(go.Scatter(
+                x=csat_range, y=probas_csat,
+                mode="lines+markers",
+                fill="tozeroy",
+                fillcolor="rgba(239,68,68,0.08)",
+                line=dict(color="#EF4444", width=2.5),
+                marker=dict(size=6, color="#FBBF24"),
+                name="Proba churn",
+                hovertemplate="CSAT %{x:.2f} → %{y:.1f}%<extra></extra>",
+            ))
+            fig_sens.add_hline(y=threshold * 100, line_dash="dash", line_color="#FBBF24",
+                               annotation_text=f"Seuil {threshold:.0%}", annotation_position="top left")
+            fig_sens.add_vline(x=sim_csat, line_dash="dot", line_color="#818CF8")
+            fig_sens.update_layout(**PLOTLY_THEME, height=280,
+                                   xaxis_title="CSAT Score",
+                                   yaxis_title="Proba churn (%)",
+                                   title=dict(text=f"Sensibilité au CSAT Score · {selected_model}",
+                                              font=dict(size=13)))
+            st.plotly_chart(fig_sens, use_container_width=True)
+
+        # Radar des leviers
+        st.markdown('<p class="section-title">Profil client simulé vs médiane</p>', unsafe_allow_html=True)
+        levers    = ["csat_score","tenure_months","payment_failures","monthly_logins","total_revenue"]
+        medians   = [FEATURE_RANGES[l][2] for l in levers]
+        sim_vals  = [sim_csat, sim_tenure, sim_payments, sim_logins, sim_revenue]
+        maxs      = [FEATURE_RANGES[l][1] for l in levers]
+        norm_med  = [v/m for v, m in zip(medians, maxs)]
+        norm_sim  = [v/m for v, m in zip(sim_vals, maxs)]
+
+        fig_radar = go.Figure()
+        fig_radar.add_trace(go.Scatterpolar(
+            r=norm_med + [norm_med[0]], theta=levers + [levers[0]],
+            fill="toself", fillcolor="rgba(56,189,248,0.1)",
+            line=dict(color="#38BDF8", width=2), name="Médiane dataset",
+        ))
+        fig_radar.add_trace(go.Scatterpolar(
+            r=norm_sim + [norm_sim[0]], theta=levers + [levers[0]],
+            fill="toself", fillcolor="rgba(239,68,68,0.12)",
+            line=dict(color="#EF4444", width=2.5), name="Client simulé",
+        ))
+        fig_radar.update_layout(
+            **PLOTLY_THEME, height=320,
+            polar=dict(
+                bgcolor="#1E2130",
+                radialaxis=dict(visible=True, range=[0, 1], gridcolor="#2D3748"),
+                angularaxis=dict(gridcolor="#2D3748"),
+            ),
+            legend=dict(x=0.8, y=1.1),
         )
+        st.plotly_chart(fig_radar, use_container_width=True)
