@@ -1,6 +1,7 @@
 # Données (ne jamais versionner les données brutes)
-data/
-models/
+# /data/ et /models/ = dossiers racine uniquement (pas src/data/, src/models/)
+/data/
+/models/
 
 # Environnements Python
 .venv/
