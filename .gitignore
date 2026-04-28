@@ -1,0 +1,30 @@
+# Données (ne jamais versionner les données brutes)
+data/
+models/
+
+# Environnements Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.ipynb_checkpoints/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs et artefacts
+*.log
+*.tmp
+mlruns/
+
+# Secrets
+.env
+*.env

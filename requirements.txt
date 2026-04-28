@@ -1,0 +1,42 @@
+# Données & manipulation
+pandas==2.2.2
+numpy==1.26.4
+scipy==1.13.1
+
+# Machine Learning
+scikit-learn==1.5.1
+xgboost==2.1.1
+lightgbm==4.5.0
+imbalanced-learn==0.12.3
+
+# Deep Learning
+tensorflow==2.17.0
+keras==3.4.1
+
+# Interprétabilité
+shap==0.46.0
+
+# Dashboard
+streamlit==1.38.0
+plotly==5.24.1
+
+# API REST
+fastapi==0.115.0
+uvicorn==0.30.6
+pydantic==2.9.2
+
+# Sérialisation
+joblib==1.4.2
+
+# Notebook
+jupyter==1.1.1
+ipykernel==6.29.5
+ipywidgets==8.1.5
+
+# Visualisation (EDA)
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# Utilitaires
+python-dotenv==1.0.1
+tqdm==4.66.5
