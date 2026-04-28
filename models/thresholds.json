@@ -1,6 +1,6 @@
 {
   "LogisticRegression": 0.62,
   "RandomForest": 0.53,
-  "LightGBM": 0.61,
+  "LightGBM": 0.47,
   "MLP": 0.31
 }
