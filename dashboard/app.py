@@ -22,9 +22,25 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import json
+
 from src.config import DATA_RAW, MODELS_DIR, RANDOM_STATE
 from src.evaluation.metrics import compute_metrics
 from src.interpretability.shap_analysis import explain_single, get_shap_values, get_top_features
+
+# Seuils optimaux par modèle (F1-optimal, calculés sur le test set)
+_thresh_file = MODELS_DIR / "thresholds.json"
+OPTIMAL_THRESHOLDS: dict[str, float] = (
+    json.loads(_thresh_file.read_text()) if _thresh_file.exists()
+    else {"LogisticRegression": 0.62, "RandomForest": 0.43, "LightGBM": 0.47, "MLP": 0.50}
+)
+# Mapping nom affiché → clé JSON
+_THRESH_KEY = {
+    "LightGBM":          "LightGBM",
+    "Random Forest":     "RandomForest",
+    "LogReg (baseline)": "LogisticRegression",
+    "MLP":               "MLP",
+}
 
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -237,7 +253,7 @@ def compute_all_metrics() -> pd.DataFrame:
     results = []
     for name, pipe in models.items():
         try:
-            y_proba = pipe.predict_proba(X_test)[:, 1]
+            y_proba = predict_proba_positive(pipe, X_test)
             m = compute_metrics(y_test, y_proba, model_name=name)
             results.append(m)
         except Exception:
@@ -245,6 +261,14 @@ def compute_all_metrics() -> pd.DataFrame:
     return pd.DataFrame(results).set_index("model") if results else pd.DataFrame()
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+def predict_proba_positive(pipe, X) -> np.ndarray:
+    """Retourne les probas classe positive — gère array 1D (MLP/SciKeras) et 2D (sklearn)."""
+    out = pipe.predict_proba(X)
+    if out.ndim == 1:
+        return out
+    return out[:, 1]
+
+
 def build_default_row() -> dict:
     row = {feat: med for feat, (_, _, med) in FEATURE_RANGES.items()}
     for feat, opts in CATEGORICAL_OPTIONS.items():
@@ -301,9 +325,10 @@ with st.sidebar:
     available_models = list(load_models().keys())
     selected_model = st.selectbox("Modèle actif", available_models, index=0)
 
+    _default_thresh = OPTIMAL_THRESHOLDS.get(_THRESH_KEY.get(selected_model, ""), 0.50)
     threshold = st.slider(
-        "Seuil de décision", 0.10, 0.90, 0.50, 0.05,
-        help="Probabilité au-delà de laquelle le client est classé churner",
+        "Seuil de décision", 0.10, 0.90, _default_thresh, 0.05,
+        help="Seuil optimal F1 pré-chargé selon le modèle sélectionné",
     )
 
     st.markdown('<hr style="margin:20px 0 12px">', unsafe_allow_html=True)
@@ -526,7 +551,7 @@ with tab2:
         pipe   = models.get(selected_model)
 
         if pipe:
-            proba = float(pipe.predict_proba(client_row)[0, 1])
+            proba = float(predict_proba_positive(pipe, client_row)[0])
             pred  = int(proba >= threshold)
 
             st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
@@ -559,7 +584,7 @@ with tab2:
                                   "thickness": 0.75, "value": threshold * 100},
                 },
             ))
-            fig_gauge.update_layout(**PLOTLY_THEME, height=220, margin=dict(l=20,r=20,t=20,b=10))
+            fig_gauge.update_layout(**PLOTLY_THEME, height=220)
             r4.plotly_chart(fig_gauge, use_container_width=True)
 
             # SHAP
@@ -611,7 +636,7 @@ with tab3:
 
     for name, pipe in models.items():
         try:
-            y_proba = pipe.predict_proba(X_test)[:, 1]
+            y_proba = predict_proba_positive(pipe, X_test)
             color   = PALETTE.get(name, "#888")
 
             fpr, tpr, _ = roc_curve(y_test, y_proba)
@@ -695,7 +720,7 @@ with tab4:
     pipe   = models.get(selected_model)
 
     if pipe:
-        proba_sim = float(pipe.predict_proba(sim_row)[0, 1])
+        proba_sim = float(predict_proba_positive(pipe, sim_row)[0])
         pred_sim  = int(proba_sim >= threshold)
 
         st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
@@ -739,7 +764,7 @@ with tab4:
                     "payment_failures": sim_payments, "monthly_logins": sim_logins,
                     "total_revenue": sim_revenue,
                 }])
-                probas_csat.append(float(pipe.predict_proba(r)[0, 1]) * 100)
+                probas_csat.append(float(predict_proba_positive(pipe, r)[0]) * 100)
 
             fig_sens = go.Figure()
             fig_sens.add_trace(go.Scatter(

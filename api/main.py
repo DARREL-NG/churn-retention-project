@@ -58,8 +58,18 @@ MODEL_METRICS: dict[str, dict] = {
 }
 
 DEFAULT_MODEL   = "LightGBM"
-DEFAULT_THRESHOLD = 0.5
 SHAP_N_SAMPLES  = 300
+
+# Seuils optimaux par modèle (optimisés sur F1, test set)
+_thresholds_path = MODELS_DIR / "thresholds.json"
+if _thresholds_path.exists():
+    with open(_thresholds_path) as _f:
+        import json as _json
+        OPTIMAL_THRESHOLDS: dict[str, float] = _json.load(_f)
+else:
+    OPTIMAL_THRESHOLDS = {}
+
+DEFAULT_THRESHOLD = OPTIMAL_THRESHOLDS.get("LightGBM", 0.47)
 
 # ── Application ───────────────────────────────────────────────────────────────
 
@@ -145,18 +155,20 @@ def list_models():
 @app.post("/predict", response_model=PredictResponse, tags=["Prediction"])
 def predict(
     features: CustomerFeatures,
-    model:     Annotated[str,  Query(description="Nom du modèle")] = DEFAULT_MODEL,
-    threshold: Annotated[float, Query(ge=0.01, le=0.99)] = DEFAULT_THRESHOLD,
+    model:       Annotated[str,        Query(description="Nom du modèle")] = DEFAULT_MODEL,
+    threshold:   Annotated[float | None, Query(ge=0.01, le=0.99)] = None,
     customer_id: Annotated[str | None, Query()] = None,
 ):
     """
     Prédit la probabilité de churn pour un client.
 
     - **model** : LightGBM (défaut), RandomForest, LogisticRegression, MLP
-    - **threshold** : seuil de classification (défaut 0.5)
+    - **threshold** : seuil de classification (défaut = seuil optimal F1 par modèle)
     """
     if model not in AVAILABLE_MODELS:
         raise HTTPException(status_code=400, detail=f"Modèle inconnu : {model}. Choix : {list(AVAILABLE_MODELS)}")
+
+    effective_threshold = threshold if threshold is not None else OPTIMAL_THRESHOLDS.get(model, 0.5)
 
     try:
         pipeline = _load_model(model)
@@ -165,7 +177,8 @@ def predict(
 
     X = _features_to_df(features)
     proba = float(pipeline.predict_proba(X)[0, 1])
-    pred  = int(proba >= threshold)
+    pred  = int(proba >= effective_threshold)
+    threshold = effective_threshold
 
     return PredictResponse(
         customer_id=customer_id,
@@ -180,10 +193,10 @@ def predict(
 @app.post("/predict/explain", response_model=ExplainResponse, tags=["Prediction"])
 def predict_explain(
     features: CustomerFeatures,
-    model:     Annotated[str,  Query(description="Modèle (TreeExplainer requis)")] = "LightGBM",
-    threshold: Annotated[float, Query(ge=0.01, le=0.99)] = DEFAULT_THRESHOLD,
-    top_n:     Annotated[int,  Query(ge=1, le=30)] = 10,
-    customer_id: Annotated[str | None, Query()] = None,
+    model:       Annotated[str,         Query(description="Modèle (TreeExplainer requis)")] = "LightGBM",
+    threshold:   Annotated[float | None, Query(ge=0.01, le=0.99)] = None,
+    top_n:       Annotated[int,         Query(ge=1, le=30)] = 10,
+    customer_id: Annotated[str | None,  Query()] = None,
 ):
     """
     Prédit + explique via SHAP (TreeExplainer).
@@ -194,6 +207,8 @@ def predict_explain(
     """
     if model not in AVAILABLE_MODELS:
         raise HTTPException(status_code=400, detail=f"Modèle inconnu : {model}")
+
+    effective_threshold = threshold if threshold is not None else OPTIMAL_THRESHOLDS.get(model, 0.5)
 
     try:
         pipeline = _load_model(model)
@@ -211,7 +226,8 @@ def predict_explain(
         raise HTTPException(status_code=500, detail=f"Erreur SHAP individuel : {e}")
 
     proba = single["prediction_proba"]
-    pred  = int(proba >= threshold)
+    pred  = int(proba >= effective_threshold)
+    threshold = effective_threshold
 
     # Top-N features par |SHAP|
     idx_sorted = np.argsort(np.abs(single["shap_values_row"]))[::-1][:top_n]
