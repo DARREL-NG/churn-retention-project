@@ -13,7 +13,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # IDEs
-.vscode/
+# .vscode/ versionné intentionnellement (settings kernel Jupyter + interpréteur)
 .idea/
 *.swp
 

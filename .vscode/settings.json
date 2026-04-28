@@ -1,0 +1,15 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "jupyter.defaultKernel": "churn-venv",
+    "jupyter.notebookFileRoot": "${workspaceFolder}",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}"
+    ],
+    "python.terminal.activateEnvironment": true,
+    "notebook.kernelProviderAssociations": [
+        {
+            "scheme": "file",
+            "kernelId": "churn-venv"
+        }
+    ]
+}
