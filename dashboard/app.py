@@ -693,6 +693,39 @@ MODEL_COLORS = {
     "MLP":               "#F472B6",
 }
 
+ALL_MODELS = ["LightGBM", "Random Forest", "LogReg (baseline)", "MLP"]
+
+# Clé pour OPTIMAL_THRESHOLDS (JSON sans espace)
+MODEL_THRESH_KEY = {
+    "LightGBM":          "LightGBM",
+    "Random Forest":     "RandomForest",
+    "LogReg (baseline)": "LogisticRegression",
+    "MLP":               "MLP",
+}
+
+MODEL_INFO = {
+    "LightGBM": {
+        "tag":  "Gradient Boosting",
+        "desc": "Meilleur recall (77%). Idéal pour les campagnes CRM à budget limité — chaque alerte est justifiée.",
+        "icon": "⚡",
+    },
+    "Random Forest": {
+        "tag":  "Ensemble + Feature Engineering",
+        "desc": "Meilleur F1 (0.405) avec 7 features dérivées. Programme rétention large — capture 59% des churners.",
+        "icon": "🎯",
+    },
+    "LogReg (baseline)": {
+        "tag":  "Régression Logistique",
+        "desc": "Baseline linéaire interprétable. class_weight=balanced. Référence de comparaison.",
+        "icon": "📐",
+    },
+    "MLP": {
+        "tag":  "Deep Learning (Keras)",
+        "desc": "Réseau de neurones via SciKeras. Sous-performe sur données tabulaires < 100K.",
+        "icon": "🧠",
+    },
+}
+
 # ── Strategy config ────────────────────────────────────────────────────────────
 STRATEGIES = {
     "⚖️  LightGBM — F1 Balanced": {
@@ -877,62 +910,103 @@ def shap_waterfall(shap_row, feat_names, proba, base_val, color: str = ACCENT) -
 # SIDEBAR
 # ══════════════════════════════════════════════════════════════════════════════
 with st.sidebar:
+    # ── Brand ────────────────────────────────────────────────────────────────
     st.markdown(
-        '<div style="padding:24px 16px 16px;border-bottom:1px solid #1E2330">'
-        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">'
+        '<div style="padding:20px 16px 16px;border-bottom:1px solid #1E2330">'
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">'
         '<div style="width:28px;height:28px;background:linear-gradient(135deg,#00D9FF,#0099BB);'
         'border-radius:8px;display:flex;align-items:center;justify-content:center;'
         'font-size:14px;font-weight:900;color:#0E1117">◈</div>'
         '<div>'
         '<div style="font-size:0.9rem;font-weight:700;color:#F1F5F9">Churn Intelligence</div>'
-        '<div style="font-size:0.65rem;color:#374151;font-weight:500;letter-spacing:0.06em">AI PLATFORM</div>'
+        '<div style="font-size:0.62rem;color:#374151;font-weight:500;letter-spacing:0.06em">AI PLATFORM · EFREI M1</div>'
         '</div></div></div>',
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="nav-section">Strategy</div>', unsafe_allow_html=True)
+    # ── Stratégie business ────────────────────────────────────────────────────
+    st.markdown('<div class="nav-section">Stratégie</div>', unsafe_allow_html=True)
     strategy_key = st.radio(
         "strategy",
         options=list(STRATEGIES.keys()),
         index=0,
         label_visibility="collapsed",
     )
-
     cfg = STRATEGIES[strategy_key]
-    selected_model = cfg["model_key"]
 
     st.markdown(
-        f'<div style="margin:8px 12px 0;padding:12px;background:#0D1F2B;'
-        f'border:1px solid {hex_alpha(ACCENT,"33")};border-radius:10px">'
-        f'<div style="font-size:0.7rem;font-weight:700;color:{ACCENT};'
-        f'text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">{cfg["headline"]}</div>'
-        f'<div style="font-size:0.73rem;color:#6B7280;line-height:1.5">{cfg["desc"]}</div>'
-        f'<div style="font-family:\'JetBrains Mono\',monospace;font-size:0.65rem;'
-        f'color:{ACCENT};margin-top:8px;opacity:0.8">{cfg["metrics"]}</div>'
+        f'<div style="margin:6px 0 0;padding:10px 12px;background:#0D1F2B;'
+        f'border-left:3px solid {cfg["badge_color"]};border-radius:0 8px 8px 0">'
+        f'<div style="font-size:0.68rem;font-weight:700;color:{cfg["badge_color"]};'
+        f'text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">{cfg["headline"]}</div>'
+        f'<div style="font-size:0.71rem;color:#6B7280;line-height:1.5">{cfg["desc"]}</div>'
+        f'<div style="font-family:\'JetBrains Mono\',monospace;font-size:0.62rem;'
+        f'color:{cfg["badge_color"]};margin-top:6px;opacity:0.75">{cfg["metrics"]}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="nav-section" style="margin-top:16px">Decision Threshold</div>',
+    # ── Sélection modèle (4 modèles) ─────────────────────────────────────────
+    st.markdown('<div class="nav-section" style="margin-top:14px">Modèle actif</div>',
                 unsafe_allow_html=True)
-    _default_t = OPTIMAL_THRESHOLDS.get(selected_model, 0.50)
-    threshold = st.slider("Threshold", 0.10, 0.90, _default_t, 0.01,
-                          label_visibility="collapsed")
+
+    # Défaut basé sur la stratégie, se réinitialise si la stratégie change
+    _strat_default_model = cfg["model_key"]
+    _default_idx = ALL_MODELS.index(_strat_default_model) if _strat_default_model in ALL_MODELS else 0
+    selected_model = st.selectbox(
+        "model_select",
+        options=ALL_MODELS,
+        index=_default_idx,
+        label_visibility="collapsed",
+        key=f"model__{strategy_key}",   # reset quand stratégie change
+    )
+
+    # Contexte du modèle sélectionné
+    _mc = MODEL_INFO[selected_model]
+    _mc_color = MODEL_COLORS[selected_model]
     st.markdown(
-        f'<div style="text-align:center;font-family:JetBrains Mono,monospace;'
-        f'font-size:0.72rem;color:#00D9FF;margin-top:-8px">'
-        f'cut-off = {threshold:.2f}</div>',
+        f'<div style="margin:6px 0 0;padding:10px 12px;background:#131720;'
+        f'border:1px solid {hex_alpha(_mc_color,"30")};border-radius:8px">'
+        f'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
+        f'<span style="font-size:0.85rem">{_mc["icon"]}</span>'
+        f'<span style="font-size:0.68rem;font-weight:700;color:{_mc_color}">{_mc["tag"]}</span>'
+        f'</div>'
+        f'<div style="font-size:0.71rem;color:#6B7280;line-height:1.5">{_mc["desc"]}</div>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
+    # ── Seuil de décision ─────────────────────────────────────────────────────
+    st.markdown('<div class="nav-section" style="margin-top:14px">Seuil de décision</div>',
+                unsafe_allow_html=True)
+    _thresh_key = MODEL_THRESH_KEY.get(selected_model, selected_model)
+    _default_t  = OPTIMAL_THRESHOLDS.get(_thresh_key, 0.50)
+    threshold = st.slider(
+        "Threshold", 0.10, 0.90, _default_t, 0.01,
+        help=f"Seuil optimal F1 pour {selected_model} : {_default_t:.2f}",
+        label_visibility="collapsed",
+        key=f"thresh__{selected_model}",   # reset quand modèle change
+    )
+    st.markdown(
+        f'<div style="display:flex;justify-content:space-between;'
+        f'font-family:JetBrains Mono,monospace;font-size:0.7rem;'
+        f'color:{_mc_color};margin-top:-6px;padding:0 2px">'
+        f'<span>cut-off = {threshold:.2f}</span>'
+        f'<span style="color:#374151">optimal = {_default_t:.2f}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    # ── Infos projet ──────────────────────────────────────────────────────────
     st.markdown('<hr>', unsafe_allow_html=True)
     st.markdown(
-        '<div style="padding:0 8px;font-size:0.7rem;color:#374151;line-height:2">'
-        '<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px">'
-        '<span>◦</span><span>EFREI M1 Data Engineering</span>'
-        '<span>◦</span><span>RNCP40875 — Bloc 2</span>'
-        '<span>◦</span><span>10,000 SaaS clients</span>'
-        '<span>◦</span><span>4 ML models · SHAP explainability</span>'
+        '<div style="padding:0 4px;font-size:0.69rem;color:#374151;line-height:1.9">'
+        '<div style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px">'
+        '<span style="color:#4B5563">◦</span><span>EFREI M1 Data Engineering</span>'
+        '<span style="color:#4B5563">◦</span><span>RNCP40875 — Bloc 2</span>'
+        '<span style="color:#4B5563">◦</span><span>10 000 clients SaaS (Kaggle)</span>'
+        '<span style="color:#4B5563">◦</span><span>LogReg · RF+FE · LGBM · MLP</span>'
+        '<span style="color:#4B5563">◦</span><span>SHAP TreeExplainer · PR-AUC</span>'
         '</div></div>',
         unsafe_allow_html=True,
     )
@@ -944,7 +1018,7 @@ df_raw = load_raw()
 churn_rate = df_raw["churn"].mean()
 rev_risk   = df_raw[df_raw["churn"] == 1]["total_revenue"].sum()
 n_churners = int(df_raw["churn"].sum())
-color_active = cfg["badge_color"]
+color_active = MODEL_COLORS.get(selected_model, cfg["badge_color"])
 
 st.markdown(f"""
 <div class="hero">
@@ -957,7 +1031,7 @@ st.markdown(f"""
         <span class="hero-badge glow-pulse"
               style="color:{color_active};border-color:{color_active}33;
                      background:{color_active}11">
-            ◈ {strategy_key.split('—')[1].strip()}
+            {MODEL_INFO[selected_model]['icon']} {selected_model}
         </span>
         <span class="hero-badge" style="color:#6B7280;border-color:#2D3139;background:#1A1D23">
             threshold = {threshold:.2f}
