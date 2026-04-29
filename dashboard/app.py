@@ -912,22 +912,21 @@ def shap_waterfall(shap_row, feat_names, proba, base_val, color: str = ACCENT) -
 with st.sidebar:
     # ── Brand ────────────────────────────────────────────────────────────────
     st.markdown(
-        '<div style="padding:20px 16px 16px;border-bottom:1px solid #1E2330">'
-        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">'
-        '<div style="width:28px;height:28px;background:linear-gradient(135deg,#00D9FF,#0099BB);'
-        'border-radius:8px;display:flex;align-items:center;justify-content:center;'
-        'font-size:14px;font-weight:900;color:#0E1117">◈</div>'
-        '<div>'
-        '<div style="font-size:0.9rem;font-weight:700;color:#F1F5F9">Churn Intelligence</div>'
-        '<div style="font-size:0.62rem;color:#374151;font-weight:500;letter-spacing:0.06em">AI PLATFORM · EFREI M1</div>'
-        '</div></div></div>',
+        '<div style="padding:20px 16px 16px;border-bottom:1px solid #1E2330;margin-bottom:8px">'
+        '<div style="font-size:1rem;font-weight:800;color:#F1F5F9 !important">◈ Churn Intelligence</div>'
+        '<div style="font-size:0.65rem;color:#6B7280 !important;margin-top:2px">AI Platform · EFREI M1 · RNCP40875</div>'
+        '</div>',
         unsafe_allow_html=True,
     )
 
     # ── Stratégie business ────────────────────────────────────────────────────
-    st.markdown('<div class="nav-section">Stratégie</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<p style="font-size:0.7rem;font-weight:700;text-transform:uppercase;'
+        'letter-spacing:0.1em;color:#9CA3AF !important;margin:12px 0 4px 0">Stratégie</p>',
+        unsafe_allow_html=True,
+    )
     strategy_key = st.radio(
-        "strategy",
+        "Stratégie",
         options=list(STRATEGIES.keys()),
         index=0,
         label_visibility="collapsed",
@@ -935,81 +934,80 @@ with st.sidebar:
     cfg = STRATEGIES[strategy_key]
 
     st.markdown(
-        f'<div style="margin:6px 0 0;padding:10px 12px;background:#0D1F2B;'
+        f'<div style="margin:6px 0 12px;padding:10px 12px;background:#0D1F2B;'
         f'border-left:3px solid {cfg["badge_color"]};border-radius:0 8px 8px 0">'
-        f'<div style="font-size:0.68rem;font-weight:700;color:{cfg["badge_color"]};'
-        f'text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">{cfg["headline"]}</div>'
-        f'<div style="font-size:0.71rem;color:#6B7280;line-height:1.5">{cfg["desc"]}</div>'
-        f'<div style="font-family:\'JetBrains Mono\',monospace;font-size:0.62rem;'
-        f'color:{cfg["badge_color"]};margin-top:6px;opacity:0.75">{cfg["metrics"]}</div>'
+        f'<div style="font-size:0.68rem;font-weight:700;color:{cfg["badge_color"]} !important;'
+        f'text-transform:uppercase;margin-bottom:3px">{cfg["headline"]}</div>'
+        f'<div style="font-size:0.71rem;color:#9CA3AF !important;line-height:1.5">{cfg["desc"]}</div>'
+        f'<div style="font-size:0.62rem;color:{cfg["badge_color"]} !important;margin-top:6px;opacity:0.8">{cfg["metrics"]}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
 
-    # ── Sélection modèle (4 modèles) ─────────────────────────────────────────
-    st.markdown('<div class="nav-section" style="margin-top:14px">Modèle actif</div>',
-                unsafe_allow_html=True)
+    st.divider()
 
-    # Défaut basé sur la stratégie, se réinitialise si la stratégie change
+    # ── Sélection modèle (4 modèles) ─────────────────────────────────────────
+    st.markdown(
+        '<p style="font-size:0.7rem;font-weight:700;text-transform:uppercase;'
+        'letter-spacing:0.1em;color:#9CA3AF !important;margin:0 0 4px 0">Modèle actif</p>',
+        unsafe_allow_html=True,
+    )
+
     _strat_default_model = cfg["model_key"]
     _default_idx = ALL_MODELS.index(_strat_default_model) if _strat_default_model in ALL_MODELS else 0
     selected_model = st.selectbox(
-        "model_select",
+        "Modèle actif",
         options=ALL_MODELS,
         index=_default_idx,
         label_visibility="collapsed",
-        key=f"model__{strategy_key}",   # reset quand stratégie change
+        key=f"model__{strategy_key}",
     )
 
-    # Contexte du modèle sélectionné
     _mc = MODEL_INFO[selected_model]
     _mc_color = MODEL_COLORS[selected_model]
     st.markdown(
         f'<div style="margin:6px 0 0;padding:10px 12px;background:#131720;'
-        f'border:1px solid {hex_alpha(_mc_color,"30")};border-radius:8px">'
-        f'<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
-        f'<span style="font-size:0.85rem">{_mc["icon"]}</span>'
-        f'<span style="font-size:0.68rem;font-weight:700;color:{_mc_color}">{_mc["tag"]}</span>'
-        f'</div>'
-        f'<div style="font-size:0.71rem;color:#6B7280;line-height:1.5">{_mc["desc"]}</div>'
+        f'border:1px solid {hex_alpha(_mc_color,"44")};border-radius:8px">'
+        f'<div style="font-size:0.75rem;font-weight:700;color:{_mc_color} !important;margin-bottom:4px">'
+        f'{_mc["icon"]} {_mc["tag"]}</div>'
+        f'<div style="font-size:0.71rem;color:#9CA3AF !important;line-height:1.5">{_mc["desc"]}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
 
+    st.divider()
+
     # ── Seuil de décision ─────────────────────────────────────────────────────
-    st.markdown('<div class="nav-section" style="margin-top:14px">Seuil de décision</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<p style="font-size:0.7rem;font-weight:700;text-transform:uppercase;'
+        'letter-spacing:0.1em;color:#9CA3AF !important;margin:0 0 4px 0">Seuil de décision</p>',
+        unsafe_allow_html=True,
+    )
     _thresh_key = MODEL_THRESH_KEY.get(selected_model, selected_model)
     _default_t  = OPTIMAL_THRESHOLDS.get(_thresh_key, 0.50)
     threshold = st.slider(
-        "Threshold", 0.10, 0.90, _default_t, 0.01,
+        "Seuil",
+        min_value=0.10, max_value=0.90,
+        value=_default_t, step=0.01,
         help=f"Seuil optimal F1 pour {selected_model} : {_default_t:.2f}",
         label_visibility="collapsed",
-        key=f"thresh__{selected_model}",   # reset quand modèle change
+        key=f"thresh__{selected_model}",
     )
     st.markdown(
-        f'<div style="display:flex;justify-content:space-between;'
-        f'font-family:JetBrains Mono,monospace;font-size:0.7rem;'
-        f'color:{_mc_color};margin-top:-6px;padding:0 2px">'
-        f'<span>cut-off = {threshold:.2f}</span>'
-        f'<span style="color:#374151">optimal = {_default_t:.2f}</span>'
+        f'<div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-top:-8px">'
+        f'<span style="color:{_mc_color} !important;font-weight:700">cut-off = {threshold:.2f}</span>'
+        f'<span style="color:#4B5563 !important">optimal F1 = {_default_t:.2f}</span>'
         f'</div>',
         unsafe_allow_html=True,
     )
 
+    st.divider()
+
     # ── Infos projet ──────────────────────────────────────────────────────────
-    st.markdown('<hr>', unsafe_allow_html=True)
-    st.markdown(
-        '<div style="padding:0 4px;font-size:0.69rem;color:#374151;line-height:1.9">'
-        '<div style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px">'
-        '<span style="color:#4B5563">◦</span><span>EFREI M1 Data Engineering</span>'
-        '<span style="color:#4B5563">◦</span><span>RNCP40875 — Bloc 2</span>'
-        '<span style="color:#4B5563">◦</span><span>10 000 clients SaaS (Kaggle)</span>'
-        '<span style="color:#4B5563">◦</span><span>LogReg · RF+FE · LGBM · MLP</span>'
-        '<span style="color:#4B5563">◦</span><span>SHAP TreeExplainer · PR-AUC</span>'
-        '</div></div>',
-        unsafe_allow_html=True,
-    )
+    st.caption("EFREI M1 Data Engineering")
+    st.caption("RNCP40875 — Bloc 2 · Projet 2")
+    st.caption("10 000 clients SaaS · 4 modèles ML")
+    st.caption("SHAP TreeExplainer · PR-AUC optimisé")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # HERO HEADER
