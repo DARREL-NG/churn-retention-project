@@ -1,5 +1,4 @@
-# Données (ne jamais versionner les données brutes)
-# /data/ et /models/ = dossiers racine uniquement (pas src/data/, src/models/)
+# Données et modèles sérialisés (trop lourds pour Git)
 /data/
 /models/
 
@@ -13,7 +12,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # IDEs
-# .vscode/ versionné intentionnellement (settings kernel Jupyter + interpréteur)
+.vscode/
 .idea/
 *.swp
 
@@ -29,3 +28,21 @@ mlruns/
 # Secrets
 .env
 *.env
+
+# Fichiers Claude / scripts de génération (internes, non destinés au repo)
+CLAUDE.md
+_generate_notebook.py
+_generate_02_notebook.py
+_generate_03_notebook.py
+_generate_04_notebook.py
+_generate_05_notebook.py
+_generate_06_notebook.py
+_generate_07_notebook.py
+
+# Rapports de soutenance / fiches de défense / présentations
+reports/*.md
+reports/*.pdf
+reports/generate_pdf.py
+
+# Backup dashboard
+dashboard/app_v1_backup.py
