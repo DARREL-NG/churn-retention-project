@@ -25,6 +25,10 @@ Thumbs.db
 *.tmp
 mlruns/
 
+# Packaging de livraison (dossier + archives reconstructibles depuis le repo)
+/livrable/
+*.zip
+
 # Secrets
 .env
 *.env
