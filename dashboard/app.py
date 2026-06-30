@@ -40,6 +40,15 @@ _THRESH_KEY = {
     "MLP":               "MLP",
 }
 
+# Métriques chargées dynamiquement depuis models/metrics.json
+# Utilisées pour générer les labels MODEL_INFO et STRATEGIES sans drift.
+_metrics_file = MODELS_DIR / "metrics.json"
+MODEL_METRICS: dict[str, dict] = (
+    json.loads(_metrics_file.read_text()) if _metrics_file.exists() else {}
+)
+_LGBM_M = MODEL_METRICS.get("LightGBM", {})
+_RF_M   = MODEL_METRICS.get("RandomForest", {})
+
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Churn Intelligence · AI Platform",
@@ -706,12 +715,12 @@ MODEL_THRESH_KEY = {
 MODEL_INFO = {
     "LightGBM": {
         "tag":  "Gradient Boosting",
-        "desc": "Meilleur recall (77%). Idéal pour les campagnes CRM à budget limité — chaque alerte est justifiée.",
+        "desc": f"Meilleur recall ({_LGBM_M.get('recall', 0)*100:.0f}%). Idéal pour les campagnes CRM à budget limité — chaque alerte est justifiée.",
         "icon": "⚡",
     },
     "Random Forest": {
         "tag":  "Ensemble + Feature Engineering",
-        "desc": "Meilleur F1 (0.405) avec 7 features dérivées. Programme rétention large — capture 59% des churners.",
+        "desc": f"Meilleur F1 ({_RF_M.get('f1', 0):.3f}) avec 7 features dérivées. Programme rétention large — capture {_RF_M.get('recall', 0)*100:.0f}% des churners.",
         "icon": "🎯",
     },
     "LogReg (baseline)": {
@@ -732,14 +741,14 @@ STRATEGIES = {
         "model_key": "LightGBM",
         "headline":  "Precision-Recall equilibrium",
         "desc":      "Best for budget-constrained CRM campaigns. Every alert is justified.",
-        "metrics":   "PR-AUC 0.306 · F1 0.381 · Recall 0.775",
+        "metrics":   f"PR-AUC {_LGBM_M.get('pr_auc', 0):.3f} · F1 {_LGBM_M.get('f1', 0):.3f} · Recall {_LGBM_M.get('recall', 0):.3f}",
         "badge_color": ACCENT,
     },
     "🎯  Random Forest — Recall First": {
         "model_key": "Random Forest",
         "headline":  "Maximum churn detection",
-        "desc":      "Catches 59% of churners. Best for broad retention programs.",
-        "metrics":   "PR-AUC 0.331 · F1 0.405 · Recall 0.593",
+        "desc":      f"Catches {_RF_M.get('recall', 0)*100:.0f}% of churners. Best for broad retention programs.",
+        "metrics":   f"PR-AUC {_RF_M.get('pr_auc', 0):.3f} · F1 {_RF_M.get('f1', 0):.3f} · Recall {_RF_M.get('recall', 0):.3f}",
         "badge_color": SUCCESS,
     },
 }
