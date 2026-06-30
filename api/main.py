@@ -124,6 +124,17 @@ def _features_to_df(features: CustomerFeatures) -> pd.DataFrame:
     return pd.DataFrame([features.model_dump()])
 
 
+def _predict_proba_positive(pipeline, X: pd.DataFrame) -> float:
+    """
+    Renvoie la proba de la classe 1 pour la première ligne de X.
+
+    Le wrapper SciKeras du MLP renvoie un array 1D (shape (2,)) sur 1 ligne
+    et un array 2D (shape (n, 2)) sur n>=2 lignes. On normalise via atleast_2d.
+    """
+    proba = np.atleast_2d(pipeline.predict_proba(X))
+    return float(proba[0, 1])
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @app.get("/health", tags=["Monitoring"])
@@ -178,7 +189,7 @@ def predict(
         raise HTTPException(status_code=503, detail=str(e))
 
     X = _features_to_df(features)
-    proba = float(pipeline.predict_proba(X)[0, 1])
+    proba = _predict_proba_positive(pipeline, X)
     pred  = int(proba >= effective_threshold)
     threshold = effective_threshold
 
@@ -280,7 +291,7 @@ def predict_comparison(
             raise HTTPException(status_code=503, detail=str(e))
 
         thresh = OPTIMAL_THRESHOLDS.get(model_key, 0.5)
-        proba  = float(pipeline.predict_proba(X)[0, 1])
+        proba  = _predict_proba_positive(pipeline, X)
         pred   = int(proba >= thresh)
         responses[display] = PredictResponse(
             customer_id=customer_id,
