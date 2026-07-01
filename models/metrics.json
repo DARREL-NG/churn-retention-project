@@ -1,0 +1,70 @@
+{
+  "LightGBM": {
+    "roc_auc": 0.7985,
+    "pr_auc": 0.3056,
+    "f1": 0.3812,
+    "recall": 0.7745,
+    "precision": 0.2528,
+    "threshold": 0.47
+  },
+  "RandomForest": {
+    "roc_auc": 0.8063,
+    "pr_auc": 0.3308,
+    "f1": 0.4054,
+    "recall": 0.5931,
+    "precision": 0.3079,
+    "threshold": 0.53
+  },
+  "LogisticRegression": {
+    "roc_auc": 0.7248,
+    "pr_auc": 0.2432,
+    "f1": 0.3284,
+    "recall": 0.3775,
+    "precision": 0.2906,
+    "threshold": 0.62
+  },
+  "MLP": {
+    "roc_auc": 0.708,
+    "pr_auc": 0.1948,
+    "f1": 0.2693,
+    "recall": 0.402,
+    "precision": 0.2025,
+    "threshold": 0.31
+  },
+  "XGBoost": {
+    "roc_auc": 0.8204,
+    "pr_auc": 0.3382,
+    "f1": 0.4097,
+    "recall": 0.4559,
+    "precision": 0.372,
+    "accuracy": 0.866,
+    "threshold": 0.68
+  },
+  "LightGBM_Calibrated": {
+    "roc_auc": 0.8096,
+    "pr_auc": 0.3045,
+    "f1": 0.4013,
+    "recall": 0.6176,
+    "precision": 0.2972,
+    "accuracy": 0.812,
+    "threshold": 0.21
+  },
+  "RandomForest_Calibrated": {
+    "roc_auc": 0.8121,
+    "pr_auc": 0.3317,
+    "f1": 0.4152,
+    "recall": 0.6176,
+    "precision": 0.3127,
+    "accuracy": 0.8225,
+    "threshold": 0.17
+  },
+  "XGBoost_Calibrated": {
+    "roc_auc": 0.8112,
+    "pr_auc": 0.334,
+    "f1": 0.3948,
+    "recall": 0.6765,
+    "precision": 0.2788,
+    "accuracy": 0.7885,
+    "threshold": 0.2
+  }
+}

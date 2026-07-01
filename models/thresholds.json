@@ -2,5 +2,9 @@
   "LogisticRegression": 0.62,
   "RandomForest": 0.53,
   "LightGBM": 0.47,
-  "MLP": 0.31
+  "MLP": 0.31,
+  "XGBoost": 0.68,
+  "LightGBM_Calibrated": 0.21,
+  "RandomForest_Calibrated": 0.17,
+  "XGBoost_Calibrated": 0.2
 }
