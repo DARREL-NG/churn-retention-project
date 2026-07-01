@@ -167,10 +167,11 @@ header { visibility: hidden; }
 .kpi-card {
     background: #FFFFFF;
     border: 1px solid #E5E7EB;
-    border-radius: 16px;
-    padding: 22px 20px;
+    border-radius: 12px;
+    padding: 24px;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     transition: transform 0.2s cubic-bezier(.16,1,.3,1),
                 box-shadow 0.2s cubic-bezier(.16,1,.3,1),
                 border-color 0.2s ease;
@@ -202,16 +203,21 @@ header { visibility: hidden; }
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: #64748B;
-    margin-bottom: 6px;
+    margin-bottom: 10px;
 }
 .kpi-value {
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 2.35rem;
+    font-weight: 700;
     line-height: 1;
     letter-spacing: -0.03em;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    color: #0F172A;
     font-variant-numeric: tabular-nums;
 }
+.kpi-value.is-danger  { color: #EF4444; }
+.kpi-value.is-success { color: #10B981; }
+.kpi-value.is-warning { color: #F59E0B; }
+.kpi-value.is-accent  { color: #6366F1; }
 .kpi-sub {
     font-size: 0.75rem;
     font-weight: 400;
@@ -681,7 +687,7 @@ PLOTLY = dict(
     font=dict(family="Inter", color="#334155", size=12),
     margin=dict(l=12, r=12, t=36, b=12),
 )
-GRID_COLOR = "#F0F2F5"
+GRID_COLOR = "#E5E7EB"
 ACCENT     = "#6366F1"
 SUCCESS    = "#10B981"
 WARNING    = "#F59E0B"
@@ -1067,8 +1073,8 @@ with st.sidebar:
     st.caption("SHAP TreeExplainer · PR-AUC optimisé")
 
     st.markdown(
-        f'<div style="margin-top:18px;padding:8px 12px;background:#EEF2FF;'
-        f'border:1px solid {hex_alpha(ACCENT, "44")};border-radius:8px;text-align:center">'
+        f'<div style="margin-top:18px;padding:8px 12px;background:#F4F6F8;'
+        f'border-radius:6px;text-align:center">'
         f'<span style="color:{ACCENT};font-size:0.7rem;font-weight:700;letter-spacing:0.08em">'
         f'v2.0 · POST-SOUTENANCE</span></div>',
         unsafe_allow_html=True,
@@ -1609,7 +1615,13 @@ with tab_compare:
         is_active = (m_key == selected_model)
         badge_color = strat_cfg["badge_color"]
         border = badge_color if is_active else "#E5E7EB"
-        card_style = f"background:#EEF2FF;box-shadow:0 0 30px {hex_alpha(badge_color,'18')}" if is_active else ""
+        # Border-left 4px coloré par champion (indigo / vert / orange)
+        left_stripe = f"border-left:4px solid {badge_color};padding-left:16px;"
+        card_style = (
+            f"{left_stripe}background:#FFFFFF;box-shadow:0 4px 16px {hex_alpha(badge_color,'22')}"
+            if is_active
+            else left_stripe
+        )
         active_badge = (
             f'<span style="font-size:0.65rem;color:{badge_color};font-weight:700;'
             f'background:{hex_alpha(badge_color,"22")};padding:3px 8px;border-radius:999px">ACTIVE</span>'
@@ -2298,26 +2310,39 @@ with tab_bi:
     for col, (letter, name, scope, n, cost, rev, roi, reco, badge_col, highlight) in zip(
         [cA, cB, cC], scenarios
     ):
-        border = f"2px solid {ACCENT}" if highlight else f"1px solid #E5E7EB"
-        glow   = f"box-shadow:0 0 40px {hex_alpha(ACCENT, '33')};background:#EEF2FF" if highlight else ""
+        if highlight:
+            card_border = f"2px solid {ACCENT}"
+            card_bg     = "#FFFFFF"
+            card_shadow = f"box-shadow:0 8px 24px {hex_alpha(ACCENT, '2A')}, 0 0 0 4px {hex_alpha(ACCENT, '11')};"
+        else:
+            card_border = "1px solid #E5E7EB"
+            card_bg     = "#FFFFFF"
+            card_shadow = "box-shadow:0 1px 2px rgba(15,23,42,0.04);"
+        badge_html = (
+            f'<span style="background:{hex_alpha(ACCENT, "18")};color:{ACCENT};'
+            f'padding:4px 10px;border-radius:999px;font-size:0.68rem;font-weight:700;'
+            f'letter-spacing:0.06em">⭐ RECOMMANDÉ</span>'
+            if highlight else ""
+        )
         col.markdown(
-            f'<div style="border:{border};border-radius:14px;padding:18px 22px;{glow}">'
-            f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+            f'<div style="border:{card_border};background:{card_bg};border-radius:12px;'
+            f'padding:22px 24px;{card_shadow}">'
+            f'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">'
             f'<div><span style="color:{badge_col};font-weight:800;font-size:1.4rem">Scénario {letter}</span>'
             f'<div style="color:#0F172A;font-size:0.95rem;font-weight:600;margin-top:2px">{name}</div>'
             f'<div style="color:#64748B;font-size:0.72rem;margin-top:2px">{scope}</div></div>'
-            f'{"<span style=\"background:" + hex_alpha(ACCENT, "22") + ";color:" + ACCENT + ";padding:4px 10px;border-radius:999px;font-size:0.7rem;font-weight:700\">RECOMMANDÉ</span>" if highlight else ""}'
+            f'{badge_html}'
             f'</div>'
             f'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #F0F2F5">'
             f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#64748B;margin-bottom:6px">'
-            f'<span>Clients ciblés</span><span style="color:#E5E7EB;font-family:JetBrains Mono">{n:,}</span></div>'
+            f'<span>Clients ciblés</span><span style="color:#0F172A;font-family:JetBrains Mono;font-weight:600">{n:,}</span></div>'
             f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#64748B;margin-bottom:6px">'
-            f'<span>Coût campagne</span><span style="color:#E5E7EB;font-family:JetBrains Mono">{cost/1000:.0f} k€</span></div>'
+            f'<span>Coût campagne</span><span style="color:#0F172A;font-family:JetBrains Mono;font-weight:600">{cost/1000:.0f} k€</span></div>'
             f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#64748B;margin-bottom:6px">'
             f'<span>Revenu sauvé</span><span style="color:{SUCCESS};font-family:JetBrains Mono;font-weight:600">{rev/1000:.0f} k€</span></div>'
             f'<div style="display:flex;justify-content:space-between;font-size:0.95rem;padding-top:8px;border-top:1px solid #F0F2F5">'
             f'<span style="color:#0F172A;font-weight:600">ROI net</span>'
-            f'<span style="color:{ACCENT if highlight else badge_col};font-family:JetBrains Mono;font-weight:800;font-size:1.1rem">{roi:.0f}%</span></div>'
+            f'<span style="color:{ACCENT if highlight else badge_col};font-family:JetBrains Mono;font-weight:800;font-size:1.15rem">{roi:.0f}%</span></div>'
             f'</div>'
             f'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #F0F2F5;color:#64748B;font-size:0.72rem">'
             f'{reco}</div>'
