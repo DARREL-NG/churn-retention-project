@@ -696,31 +696,52 @@ def hex_alpha(hex6: str, alpha_hex: str) -> str:
     return f"rgba({r},{g},{b},{a})"
 
 MODEL_COLORS = {
-    "LightGBM":          ACCENT,
+    "XGBoost":           ACCENT,                # nouveau champion Precision/PR-AUC
     "Random Forest":     SUCCESS,
+    "LightGBM":          "#22D3EE",
     "LogReg (baseline)": "#818CF8",
     "MLP":               "#F472B6",
+    "RF Calibrated":     "#34D399",             # variante verte
+    "LightGBM Cal.":     "#38BDF8",             # variante bleue
+    "XGBoost Cal.":      "#7DD3FC",             # variante cyan clair
 }
 
-ALL_MODELS = ["LightGBM", "Random Forest", "LogReg (baseline)", "MLP"]
+# 8 modèles = 4 originaux + XGBoost + 3 calibrés
+ALL_MODELS = [
+    "XGBoost", "Random Forest", "LightGBM", "LogReg (baseline)", "MLP",
+    "RF Calibrated", "LightGBM Cal.", "XGBoost Cal.",
+]
 
-# Clé pour OPTIMAL_THRESHOLDS (JSON sans espace)
+# Clé pour OPTIMAL_THRESHOLDS / metrics.json (JSON sans espace)
 MODEL_THRESH_KEY = {
+    "XGBoost":           "XGBoost",
     "LightGBM":          "LightGBM",
     "Random Forest":     "RandomForest",
     "LogReg (baseline)": "LogisticRegression",
     "MLP":               "MLP",
+    "RF Calibrated":     "RandomForest_Calibrated",
+    "LightGBM Cal.":     "LightGBM_Calibrated",
+    "XGBoost Cal.":      "XGBoost_Calibrated",
 }
 
+# Champions du portefeuille (calculés à partir de metrics.json)
+_XGB_M  = MODEL_METRICS.get("XGBoost", {})
+_RFC_M  = MODEL_METRICS.get("RandomForest_Calibrated", {})
+
 MODEL_INFO = {
+    "XGBoost": {
+        "tag":  "🏆 Champion Precision · Level-wise Boosting",
+        "desc": f"Nouveau champion (v2). Precision {_XGB_M.get('precision', 0):.3f}, ROC-AUC {_XGB_M.get('roc_auc', 0):.3f}. Idéal campagnes premium ciblées à forte valeur unitaire.",
+        "icon": "🏆",
+    },
     "LightGBM": {
-        "tag":  "Gradient Boosting",
-        "desc": f"Meilleur recall ({_LGBM_M.get('recall', 0)*100:.0f}%). Idéal pour les campagnes CRM à budget limité — chaque alerte est justifiée.",
+        "tag":  "🏆 Champion Recall · Gradient Boosting",
+        "desc": f"Meilleur recall ({_LGBM_M.get('recall', 0)*100:.0f}%). Mass-market retention — chaque alerte compte, faible tolérance aux faux négatifs.",
         "icon": "⚡",
     },
     "Random Forest": {
         "tag":  "Ensemble + Feature Engineering",
-        "desc": f"Meilleur F1 ({_RF_M.get('f1', 0):.3f}) avec 7 features dérivées. Programme rétention large — capture {_RF_M.get('recall', 0)*100:.0f}% des churners.",
+        "desc": f"F1 {_RF_M.get('f1', 0):.3f} avec 7 features dérivées. Programme rétention large — capture {_RF_M.get('recall', 0)*100:.0f}% des churners.",
         "icon": "🎯",
     },
     "LogReg (baseline)": {
@@ -733,23 +754,45 @@ MODEL_INFO = {
         "desc": "Réseau de neurones via SciKeras. Sous-performe sur données tabulaires < 100K.",
         "icon": "🧠",
     },
+    "RF Calibrated": {
+        "tag":  "🏆 Champion F1 · Platt Sigmoid",
+        "desc": f"RandomForest calibré Platt (sigmoid, cv=3). F1 {_RFC_M.get('f1', 0):.3f}. Probabilités fiables pour reporting métier.",
+        "icon": "🎖️",
+    },
+    "LightGBM Cal.": {
+        "tag":  "LightGBM · Platt Sigmoid",
+        "desc": "Calibration Platt sur LightGBM. Améliore la fiabilité des probas au prix du recall brut.",
+        "icon": "🎖️",
+    },
+    "XGBoost Cal.": {
+        "tag":  "XGBoost · Platt Sigmoid",
+        "desc": "Calibration Platt sur XGBoost. Dégradation légère — XGBoost sort déjà des probabilités bien calibrées nativement.",
+        "icon": "🎖️",
+    },
 }
 
 # ── Strategy config ────────────────────────────────────────────────────────────
 STRATEGIES = {
-    "⚖️  LightGBM — F1 Balanced": {
-        "model_key": "LightGBM",
-        "headline":  "Precision-Recall equilibrium",
-        "desc":      "Best for budget-constrained CRM campaigns. Every alert is justified.",
-        "metrics":   f"PR-AUC {_LGBM_M.get('pr_auc', 0):.3f} · F1 {_LGBM_M.get('f1', 0):.3f} · Recall {_LGBM_M.get('recall', 0):.3f}",
+    "🏆  XGBoost — Precision Champion": {
+        "model_key": "XGBoost",
+        "headline":  "Premium precision",
+        "desc":      "Nouveau champion v2. Campagnes CRM premium — meilleure précision + PR-AUC.",
+        "metrics":   f"PR-AUC {_XGB_M.get('pr_auc', 0):.3f} · Precision {_XGB_M.get('precision', 0):.3f} · ROC-AUC {_XGB_M.get('roc_auc', 0):.3f}",
         "badge_color": ACCENT,
     },
-    "🎯  Random Forest — Recall First": {
-        "model_key": "Random Forest",
-        "headline":  "Maximum churn detection",
-        "desc":      f"Catches {_RF_M.get('recall', 0)*100:.0f}% of churners. Best for broad retention programs.",
-        "metrics":   f"PR-AUC {_RF_M.get('pr_auc', 0):.3f} · F1 {_RF_M.get('f1', 0):.3f} · Recall {_RF_M.get('recall', 0):.3f}",
+    "🎖️  RF Calibrated — F1 Champion": {
+        "model_key": "RF Calibrated",
+        "headline":  "F1 balanced with reliable probabilities",
+        "desc":      "Random Forest calibré Platt. Champion F1 v2. Probabilités fiables pour reporting métier.",
+        "metrics":   f"PR-AUC {_RFC_M.get('pr_auc', 0):.3f} · F1 {_RFC_M.get('f1', 0):.3f} · Recall {_RFC_M.get('recall', 0):.3f}",
         "badge_color": SUCCESS,
+    },
+    "⚡  LightGBM — Recall Champion": {
+        "model_key": "LightGBM",
+        "headline":  "Maximum churn detection",
+        "desc":      f"Catches {_LGBM_M.get('recall', 0)*100:.0f}% of churners. Best for broad retention programs.",
+        "metrics":   f"PR-AUC {_LGBM_M.get('pr_auc', 0):.3f} · F1 {_LGBM_M.get('f1', 0):.3f} · Recall {_LGBM_M.get('recall', 0):.3f}",
+        "badge_color": WARNING,
     },
 }
 
@@ -791,12 +834,17 @@ CAT_OPTS = {
 # ── Cached loaders ─────────────────────────────────────────────────────────────
 @st.cache_resource
 def load_models() -> dict:
+    """Charge dynamiquement tous les modèles présents sur disque (originaux + calibrés)."""
     models = {}
     for name, fname in [
-        ("LightGBM",          "LightGBM.pkl"),
+        ("XGBoost",           "XGBoost.pkl"),
         ("Random Forest",     "RandomForest.pkl"),
+        ("LightGBM",          "LightGBM.pkl"),
         ("LogReg (baseline)", "LogisticRegression.pkl"),
         ("MLP",               "MLP.pkl"),
+        ("RF Calibrated",     "RandomForest_Calibrated.pkl"),
+        ("LightGBM Cal.",     "LightGBM_Calibrated.pkl"),
+        ("XGBoost Cal.",      "XGBoost_Calibrated.pkl"),
     ]:
         p = MODELS_DIR / fname
         if p.exists():
@@ -1015,8 +1063,16 @@ with st.sidebar:
     # ── Infos projet ──────────────────────────────────────────────────────────
     st.caption("EFREI M1 Data Engineering")
     st.caption("RNCP40875 — Bloc 2 · Projet 2")
-    st.caption("10 000 clients SaaS · 4 modèles ML")
+    st.caption("10 000 clients SaaS · 8 modèles ML")
     st.caption("SHAP TreeExplainer · PR-AUC optimisé")
+
+    st.markdown(
+        f'<div style="margin-top:18px;padding:8px 12px;background:#0D1F2B;'
+        f'border:1px solid {hex_alpha(ACCENT, "44")};border-radius:8px;text-align:center">'
+        f'<span style="color:{ACCENT};font-size:0.7rem;font-weight:700;letter-spacing:0.08em">'
+        f'v2.0 · POST-SOUTENANCE</span></div>',
+        unsafe_allow_html=True,
+    )
 
 # ══════════════════════════════════════════════════════════════════════════════
 # HERO HEADER
@@ -1056,11 +1112,12 @@ st.markdown(f"""
 # ══════════════════════════════════════════════════════════════════════════════
 # TABS
 # ══════════════════════════════════════════════════════════════════════════════
-tab_overview, tab_predict, tab_compare, tab_simulate = st.tabs([
+tab_overview, tab_predict, tab_compare, tab_simulate, tab_bi = st.tabs([
     "  Overview  ",
     "  Score Client  ",
     "  Model Comparison  ",
     "  Simulation  ",
+    "  💼 Business Intelligence  ",
 ])
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1069,7 +1126,7 @@ tab_overview, tab_predict, tab_compare, tab_simulate = st.tabs([
 with tab_overview:
 
     # ── KPI row ───────────────────────────────────────────────────────────────
-    k1, k2, k3, k4, k5 = st.columns(5)
+    k1, k2, k3, k4, k5, k6 = st.columns(6)
     non_churners = df_raw[df_raw["churn"] == 0]
     churners     = df_raw[df_raw["churn"] == 1]
 
@@ -1089,6 +1146,11 @@ with tab_overview:
     k5.markdown(kpi("⊘", "Churners Detected",
                     f"{n_churners:,}", f"of {len(df_raw):,} total",
                     color="#818CF8"), unsafe_allow_html=True)
+    # Nouveau KPI v2 — ROI Pilote (Scénario C, top 10% expected loss)
+    k6.markdown(kpi("▲", "ROI Pilote (Scén. C)",
+                    "938%", "Top 10% expected loss · 3-mo pilot",
+                    color=SUCCESS, trend="▲ vs 548% Scén. A"),
+                unsafe_allow_html=True)
 
     st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
@@ -1255,6 +1317,63 @@ with tab_overview:
                 kpi(icon, label, f"{m.get(metric, 0):.3f}", "test set · 2,000 obs", color),
                 unsafe_allow_html=True,
             )
+
+    # ── Top 5 clients critiques (XGBoost sur test set) ────────────────────────
+    section("TOP 5 CRITICAL CUSTOMERS — XGBOOST SCORING")
+    _models_cache = load_models()
+    if "XGBoost" in _models_cache:
+        _, X_test_ov, _, _ = get_test_split()
+        _xgb_proba = predict_proba_positive(_models_cache["XGBoost"], X_test_ov)
+
+        top5 = pd.DataFrame({
+            "customer_id":       df_raw.loc[X_test_ov.index, "customer_id"].values,
+            "csat_score":        X_test_ov["csat_score"].values,
+            "payment_failures":  X_test_ov["payment_failures"].values,
+            "tenure_months":     X_test_ov["tenure_months"].values,
+            "total_revenue":     X_test_ov["total_revenue"].values,
+            "churn_proba":       _xgb_proba,
+        })
+        top5["revenue_at_risk"] = top5["total_revenue"] * top5["churn_proba"]
+        top5 = top5.nlargest(5, "churn_proba").reset_index(drop=True)
+
+        def _color_proba(v):
+            if v > 0.75:
+                return f"background-color:{DANGER}22;color:{DANGER};font-weight:700"
+            if v > 0.50:
+                return f"background-color:{WARNING}22;color:{WARNING};font-weight:600"
+            return ""
+
+        styled = (
+            top5.style
+                .format({
+                    "csat_score":      "{:.1f}",
+                    "payment_failures":"{:.0f}",
+                    "tenure_months":   "{:.0f}",
+                    "total_revenue":   "${:,.0f}",
+                    "churn_proba":     "{:.1%}",
+                    "revenue_at_risk": "${:,.0f}",
+                })
+                .map(_color_proba, subset=["churn_proba"])
+                .set_table_styles([
+                    {"selector": "th", "props": [("background-color", "#1A1D23"),
+                                                 ("color", "#F1F5F9"),
+                                                 ("font-family", "Inter"),
+                                                 ("font-size", "0.75rem"),
+                                                 ("text-transform", "uppercase"),
+                                                 ("letter-spacing", "0.05em")]},
+                    {"selector": "td", "props": [("background-color", "#131720"),
+                                                 ("color", "#E5E7EB"),
+                                                 ("font-family", "JetBrains Mono"),
+                                                 ("font-size", "0.82rem")]},
+                ])
+        )
+        st.dataframe(styled, use_container_width=True, hide_index=True)
+        st.caption(
+            "🔴 Rouge : proba > 0.75 (segment CRITIQUE) · 🟠 Orange : 0.50–0.75 (HAUT). "
+            "Ces clients sont candidats prioritaires au Scénario C (top 10% expected loss)."
+        )
+    else:
+        st.info("XGBoost.pkl introuvable — relancer `scripts/train_xgb_and_calibrate.py`.")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1472,11 +1591,19 @@ with tab_compare:
     metrics_df = compute_all_metrics()
     from sklearn.metrics import roc_curve, precision_recall_curve, average_precision_score, auc
 
-    # ── Strategy comparison cards ─────────────────────────────────────────────
-    section("STRATEGIC MODEL SELECTION")
-    sc1, sc2 = st.columns(2)
+    # ── 🎯 Sélection contextuelle (v2) ────────────────────────────────────────
+    section("🎯 SÉLECTION CONTEXTUELLE — 3 CHAMPIONS, 3 USAGES")
+    st.markdown(
+        '<div style="font-size:0.78rem;color:#6B7280;margin-bottom:16px">'
+        'Chaque champion couvre un cas d\'usage distinct. Choisissez selon la contrainte : '
+        'budget CRM, taille de campagne, ou fiabilité des probabilités.</div>',
+        unsafe_allow_html=True,
+    )
 
-    for col, (strat_name, strat_cfg) in zip([sc1, sc2], STRATEGIES.items()):
+    # Strategy comparison cards (3 colonnes v2)
+    sc1, sc2, sc3 = st.columns(3)
+
+    for col, (strat_name, strat_cfg) in zip([sc1, sc2, sc3], STRATEGIES.items()):
         m_key = strat_cfg["model_key"]
         m = metrics_df.loc[m_key] if (not metrics_df.empty and m_key in metrics_df.index) else {}
         is_active = (m_key == selected_model)
@@ -1488,7 +1615,7 @@ with tab_compare:
             f'background:{hex_alpha(badge_color,"22")};padding:3px 8px;border-radius:999px">ACTIVE</span>'
             if is_active else ""
         )
-        thresh = OPTIMAL_THRESHOLDS.get(m_key, OPTIMAL_THRESHOLDS.get(m_key.replace(" ", ""), 0.5))
+        thresh = OPTIMAL_THRESHOLDS.get(MODEL_THRESH_KEY.get(m_key, m_key), 0.5)
         html = (
             f'<div class="compare-card" style="border-color:{border};{card_style}">'
             f'<div class="compare-card-header"><div>'
@@ -1585,6 +1712,100 @@ with tab_compare:
                     bordercolor="#2D3139", borderwidth=1),
     )
     st.plotly_chart(fig, use_container_width=True)
+
+    # ── 8-MODEL COMPARISON TABLE (v2) ─────────────────────────────────────────
+    section("📊 8 MODELS · SIDE-BY-SIDE COMPARISON")
+
+    CHAMPION_BADGES = {
+        "XGBoost":       ("🏆 Precision", ACCENT),
+        "RF Calibrated": ("🏆 F1",        SUCCESS),
+        "LightGBM":      ("🏆 Recall",    WARNING),
+    }
+
+    def _fmt_row(name, row):
+        badge_txt, badge_col = CHAMPION_BADGES.get(name, ("", ""))
+        badge_html = (
+            f'<span style="background:{hex_alpha(badge_col,"22")};color:{badge_col};'
+            f'padding:2px 8px;border-radius:999px;font-size:0.65rem;font-weight:700;'
+            f'margin-left:8px">{badge_txt}</span>' if badge_txt else ""
+        )
+        row_bg = "#0D1F2B" if name in CHAMPION_BADGES else "#131720"
+        cells = "".join(
+            f'<td style="padding:8px 12px;text-align:right;font-family:JetBrains Mono;'
+            f'font-size:0.78rem;color:#E5E7EB">{row.get(k, 0):.4f}</td>'
+            for k in ("roc_auc", "pr_auc", "f1", "recall", "precision", "accuracy")
+        )
+        return (
+            f'<tr style="background:{row_bg}">'
+            f'<td style="padding:8px 12px;color:#F1F5F9;font-weight:600">{name}{badge_html}</td>'
+            f'{cells}</tr>'
+        )
+
+    if not metrics_df.empty:
+        header = (
+            '<thead><tr>'
+            '<th style="padding:10px 12px;text-align:left;color:#9CA3AF;font-size:0.7rem;'
+            'text-transform:uppercase;letter-spacing:0.08em">Model</th>'
+            + "".join(
+                f'<th style="padding:10px 12px;text-align:right;color:#9CA3AF;font-size:0.7rem;'
+                f'text-transform:uppercase;letter-spacing:0.08em">{lbl}</th>'
+                for lbl in ("ROC-AUC", "PR-AUC", "F1", "Recall", "Precision", "Accuracy")
+            )
+            + '</tr></thead>'
+        )
+        display_order = [n for n in ALL_MODELS if n in metrics_df.index]
+        rows = "".join(_fmt_row(n, metrics_df.loc[n]) for n in display_order)
+        st.markdown(
+            f'<div style="border:1px solid #2D3139;border-radius:12px;overflow:hidden">'
+            f'<table style="width:100%;border-collapse:collapse">{header}<tbody>{rows}</tbody></table>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+        st.markdown(
+            f'<div style="margin-top:14px;padding:12px 16px;background:#1A1D23;'
+            f'border-left:2px solid {ACCENT};border-radius:0 8px 8px 0;font-size:0.78rem;color:#9CA3AF">'
+            f'ℹ️ La calibration Platt améliore F1 sur LightGBM et RF (+1 à 2 points) '
+            f'mais dégrade XGBoost — preuve empirique que ce dernier sort des probabilités '
+            f'déjà bien calibrées nativement.'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    # ── RADAR CHART · 8 MODELS × 5 AXES ───────────────────────────────────────
+    section("🕸️  RADAR — 8 MODELS × 5 METRICS")
+    if not metrics_df.empty:
+        radar_axes = ["pr_auc", "roc_auc", "recall", "f1", "precision"]
+        radar_labels = ["PR-AUC", "ROC-AUC", "Recall", "F1", "Precision"]
+        fig_radar = go.Figure()
+        for name in [n for n in ALL_MODELS if n in metrics_df.index]:
+            row = metrics_df.loc[name]
+            color = MODEL_COLORS.get(name, "#888")
+            is_champ = name in CHAMPION_BADGES
+            fig_radar.add_trace(go.Scatterpolar(
+                r=[row.get(k, 0) for k in radar_axes] + [row.get(radar_axes[0], 0)],
+                theta=radar_labels + [radar_labels[0]],
+                fill="toself",
+                fillcolor=hex_alpha(color, "18" if is_champ else "08"),
+                line=dict(color=color, width=2.5 if is_champ else 1.2),
+                name=name,
+                opacity=1.0 if is_champ else 0.55,
+            ))
+        fig_radar.update_layout(
+            **PLOTLY,
+            polar=dict(
+                bgcolor="#1A1D23",
+                radialaxis=dict(visible=True, range=[0, 1], gridcolor="#252830",
+                                tickfont=dict(size=8, color="#6B7280")),
+                angularaxis=dict(gridcolor="#252830",
+                                 tickfont=dict(size=10, color="#9CA3AF")),
+            ),
+            height=460,
+            legend=dict(x=1.05, y=0.5, font=dict(size=10)),
+            title=dict(text="Radar comparatif · Champions en trait épais",
+                       font=dict(size=13, color="#F1F5F9"), x=0),
+        )
+        st.plotly_chart(fig_radar, use_container_width=True)
 
     # ── SHAP global importance ────────────────────────────────────────────────
     section(f"SHAP FEATURE IMPORTANCE — {selected_model.upper()}")
@@ -1810,3 +2031,360 @@ with tab_simulate:
             legend=dict(x=0.78, y=1.12, font=dict(size=10)),
         )
         st.plotly_chart(fig_r, use_container_width=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# TAB 5 — BUSINESS INTELLIGENCE (v2 — Vision COMEX)
+# ══════════════════════════════════════════════════════════════════════════════
+with tab_bi:
+    # ── Section 1 · Header Executive ─────────────────────────────────────────
+    st.markdown(
+        f'<div style="margin-top:12px;margin-bottom:24px">'
+        f'<div style="font-size:0.72rem;color:{ACCENT};font-weight:700;letter-spacing:0.15em;'
+        f'text-transform:uppercase;margin-bottom:6px">Vision COMEX</div>'
+        f'<div style="font-size:1.85rem;font-weight:800;color:#F1F5F9;margin-bottom:4px">'
+        f'Priorisation des actions CRM</div>'
+        f'<div style="font-size:0.9rem;color:#9CA3AF">'
+        f'Segmentation prédictive du portefeuille et ROI par scénario · XGBoost champion</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    # Prédictions XGBoost sur les 10k clients
+    _models_bi = load_models()
+    _has_xgb = "XGBoost" in _models_bi
+    if _has_xgb:
+        _X_all = df_raw.drop(columns=["churn", "customer_id"], errors="ignore")
+        _proba_all = predict_proba_positive(_models_bi["XGBoost"], _X_all)
+        _df_bi = df_raw.copy()
+        _df_bi["churn_proba"]     = _proba_all
+        _df_bi["expected_loss"]   = _df_bi["total_revenue"] * _df_bi["churn_proba"]
+        _df_bi["segment"] = pd.cut(
+            _proba_all,
+            bins=[-0.001, 0.25, 0.50, 0.75, 1.0],
+            labels=["FAIBLE", "MOYEN", "HAUT", "CRITIQUE"],
+        ).astype(str)
+    else:
+        _df_bi = None
+
+    n_critique  = int((_df_bi["segment"] == "CRITIQUE").sum()) if _has_xgb else 486
+    rev_at_risk = _df_bi["expected_loss"].sum() if _has_xgb else 3_738_000
+    xgb_prec    = _XGB_M.get("precision", 0.372)
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.markdown(kpi("⚠", "Clients CRITIQUE",
+                    f"{n_critique:,}", "proba > 0.75",
+                    color=DANGER), unsafe_allow_html=True)
+    k2.markdown(kpi("$", "Revenu à risque total",
+                    f"{rev_at_risk/1e6:.2f} M€", "expected loss (proba × valeur)",
+                    color=WARNING), unsafe_allow_html=True)
+    k3.markdown(kpi("▲", "ROI Pilote (Scén. C)",
+                    "938%", "top 10% expected loss",
+                    color=SUCCESS, trend="✓ recommandé COMEX"),
+                unsafe_allow_html=True)
+    k4.markdown(kpi("◎", "Précision XGBoost",
+                    f"{xgb_prec:.1%}", "champion Precision v2",
+                    color=ACCENT), unsafe_allow_html=True)
+
+    if not _has_xgb:
+        st.info("Modèle XGBoost.pkl introuvable — les chiffres affichés sont les valeurs de référence du notebook 08.")
+
+    # ── Section 2 · Segmentation 4 zones ─────────────────────────────────────
+    section("🎯 SEGMENTATION PRÉDICTIVE DU PORTEFEUILLE")
+
+    SEG_COLORS = {
+        "CRITIQUE": DANGER, "HAUT": WARNING,
+        "MOYEN":    "#FBBF24", "FAIBLE": SUCCESS,
+    }
+    seg_order = ["CRITIQUE", "HAUT", "MOYEN", "FAIBLE"]
+
+    if _has_xgb:
+        gb = _df_bi.groupby("segment", observed=True)
+        agg_bi = pd.DataFrame({
+            "n_clients":       gb.size(),
+            "revenu_a_risque": gb["expected_loss"].sum(),
+            "revenu_moyen":    gb["total_revenue"].mean(),
+            "proba_moyenne":   gb["churn_proba"].mean(),
+        }).reindex(seg_order)
+    else:
+        agg_bi = pd.DataFrame({
+            "n_clients":       [486, 2960, 675, 5879],
+            "revenu_a_risque": [221983, 1808791, 202738, 1504837],
+            "revenu_moyen":    [561.83, 946.29, 942.43, 1166.86],
+            "proba_moyenne":   [0.810, 0.650, 0.310, 0.220],
+        }, index=seg_order)
+
+    # ROI segment-level : hypothèse uniforme (30% succès, 50€/client) — cohérente notebook Section 1
+    _UNIFORM_COST    = 50
+    _UNIFORM_SUCCESS = 0.30
+    agg_bi["cout"]         = agg_bi["n_clients"] * _UNIFORM_COST
+    agg_bi["revenu_sauve"] = agg_bi["revenu_a_risque"] * _UNIFORM_SUCCESS
+    agg_bi["roi_pct"]      = (agg_bi["revenu_sauve"] - agg_bi["cout"]) / agg_bi["cout"] * 100
+
+    # Playbook différencié par segment (utilisé dans Section 4 scénarios)
+    COST_MAP = {"CRITIQUE": 50, "HAUT": 20, "MOYEN": 5, "FAIBLE": 1}
+    SUCC_MAP = {"CRITIQUE": 0.40, "HAUT": 0.25, "MOYEN": 0.10, "FAIBLE": 0.05}
+
+    col_bar, col_tbl = st.columns([1.4, 1])
+
+    with col_bar:
+        fig_seg = make_subplots(rows=1, cols=2, subplot_titles=(
+            "Clients par segment", "Revenu à risque (k€)"
+        ))
+        fig_seg.update_annotations(font_size=11, font_color="#9CA3AF")
+
+        fig_seg.add_trace(go.Bar(
+            x=agg_bi.index, y=agg_bi["n_clients"],
+            marker_color=[SEG_COLORS[s] for s in agg_bi.index],
+            text=agg_bi["n_clients"].astype(int),
+            textposition="outside",
+            textfont=dict(color="#F1F5F9", family="JetBrains Mono", size=11),
+            showlegend=False,
+        ), row=1, col=1)
+        fig_seg.add_trace(go.Bar(
+            x=agg_bi.index, y=agg_bi["revenu_a_risque"] / 1000,
+            marker_color=[SEG_COLORS[s] for s in agg_bi.index],
+            text=[f"{v/1000:.0f}k€" for v in agg_bi["revenu_a_risque"]],
+            textposition="outside",
+            textfont=dict(color="#F1F5F9", family="JetBrains Mono", size=11),
+            showlegend=False,
+        ), row=1, col=2)
+        fig_seg.update_xaxes(gridcolor=GRID_COLOR)
+        fig_seg.update_yaxes(gridcolor=GRID_COLOR)
+        fig_seg.update_layout(**PLOTLY, height=380, bargap=0.35)
+        st.plotly_chart(fig_seg, use_container_width=True)
+
+    with col_tbl:
+        for seg in seg_order:
+            row = agg_bi.loc[seg]
+            col = SEG_COLORS[seg]
+            st.markdown(
+                f'<div style="background:#131720;border-left:3px solid {col};'
+                f'border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:8px">'
+                f'<div style="display:flex;justify-content:space-between;align-items:center">'
+                f'<span style="color:{col};font-weight:700;font-size:0.85rem">{seg}</span>'
+                f'<span style="color:#9CA3AF;font-size:0.72rem;font-family:JetBrains Mono">'
+                f'{int(row["n_clients"]):,} clients</span></div>'
+                f'<div style="display:flex;justify-content:space-between;margin-top:4px">'
+                f'<span style="color:#6B7280;font-size:0.72rem">Revenu à risque</span>'
+                f'<span style="color:#E5E7EB;font-size:0.78rem;font-family:JetBrains Mono">'
+                f'{row["revenu_a_risque"]/1000:.0f} k€</span></div>'
+                f'<div style="display:flex;justify-content:space-between">'
+                f'<span style="color:#6B7280;font-size:0.72rem">ROI campagne</span>'
+                f'<span style="color:{col};font-size:0.78rem;font-family:JetBrains Mono;font-weight:600">'
+                f'{row["roi_pct"]:.0f}%</span></div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+    # ── Section 3 · Portrait-robot ────────────────────────────────────────────
+    section("🔍 ANATOMIE D'UN CLIENT À HAUT RISQUE")
+
+    if _has_xgb:
+        _cols_prof = ["csat_score", "payment_failures", "tenure_months",
+                      "monthly_logins", "avg_session_time", "total_revenue"]
+        _crit_row = _df_bi[_df_bi["segment"] == "CRITIQUE"][_cols_prof].mean()
+        _faib_row = _df_bi[_df_bi["segment"] == "FAIBLE"][_cols_prof].mean()
+    else:
+        _crit_row = pd.Series({
+            "csat_score": 2.70, "payment_failures": 1.09, "tenure_months": 16.71,
+            "monthly_logins": 13.0, "avg_session_time": 15.56, "total_revenue": 561.83,
+        })
+        _faib_row = pd.Series({
+            "csat_score": 3.81, "payment_failures": 0.33, "tenure_months": 33.26,
+            "monthly_logins": 21.7, "avg_session_time": 15.26, "total_revenue": 1166.86,
+        })
+
+    col_rad, col_ins = st.columns([1.1, 1])
+
+    with col_rad:
+        radar_labels_bi = ["CSAT", "Pmt Failures", "Tenure",
+                           "Logins", "Session time", "Revenue"]
+        _max = pd.concat([_crit_row, _faib_row], axis=1).max(axis=1).replace(0, 1)
+        _crit_norm = (_crit_row / _max).tolist()
+        _faib_norm = (_faib_row / _max).tolist()
+
+        fig_rob = go.Figure()
+        fig_rob.add_trace(go.Scatterpolar(
+            r=_faib_norm + [_faib_norm[0]],
+            theta=radar_labels_bi + [radar_labels_bi[0]],
+            fill="toself",
+            fillcolor=hex_alpha(SUCCESS, "18"),
+            line=dict(color=SUCCESS, width=2),
+            name="FAIBLE (moy.)",
+        ))
+        fig_rob.add_trace(go.Scatterpolar(
+            r=_crit_norm + [_crit_norm[0]],
+            theta=radar_labels_bi + [radar_labels_bi[0]],
+            fill="toself",
+            fillcolor=hex_alpha(DANGER, "22"),
+            line=dict(color=DANGER, width=2.5),
+            name="CRITIQUE (moy.)",
+        ))
+        fig_rob.update_layout(
+            **PLOTLY, height=420,
+            polar=dict(
+                bgcolor="#1A1D23",
+                radialaxis=dict(visible=True, range=[0, 1], gridcolor="#252830",
+                                tickfont=dict(size=8, color="#6B7280")),
+                angularaxis=dict(gridcolor="#252830",
+                                 tickfont=dict(size=10, color="#9CA3AF")),
+            ),
+            legend=dict(x=0.75, y=1.10, font=dict(size=10)),
+            title=dict(text="Profil moyen normalisé", font=dict(size=13, color="#F1F5F9"), x=0),
+        )
+        st.plotly_chart(fig_rob, use_container_width=True)
+
+    with col_ins:
+        insights = [
+            ("🎂", "Jeune", f"{_crit_row['tenure_months']:.0f} mois vs {_faib_row['tenure_months']:.0f} mois", DANGER),
+            ("😞", "Insatisfait", f"CSAT {_crit_row['csat_score']:.1f}/5 vs {_faib_row['csat_score']:.1f}/5", WARNING),
+            ("💳", "Payment failures",
+             f"+{(_crit_row['payment_failures']/max(_faib_row['payment_failures'], 0.01)-1)*100:.0f}% vs FAIBLE", DANGER),
+            ("🎯", "Profil produit/facturation",
+             "Pas grand-compte — 562 € revenu moyen unitaire", ACCENT),
+        ]
+        for icon, title, val, col in insights:
+            st.markdown(
+                f'<div style="background:#131720;border:1px solid #2D3139;border-radius:12px;'
+                f'padding:14px 18px;margin-bottom:10px;border-left:3px solid {col}">'
+                f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">'
+                f'<span style="font-size:1.3rem">{icon}</span>'
+                f'<span style="color:#F1F5F9;font-weight:700;font-size:0.9rem">{title}</span></div>'
+                f'<div style="color:#9CA3AF;font-size:0.82rem;padding-left:34px">{val}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+    # ── Section 4 · Simulateur ROI ────────────────────────────────────────────
+    section("💰 3 SCÉNARIOS STRATÉGIQUES QUANTIFIÉS")
+
+    if _has_xgb:
+        _agg = agg_bi
+        # Scénarios A et B : coûts et succès différenciés (playbook segment)
+        _diff_cost    = _agg["n_clients"] * pd.Series(COST_MAP)
+        _diff_saved   = _agg["revenu_a_risque"] * pd.Series(SUCC_MAP)
+
+        A_clients = int(_agg.loc[["CRITIQUE", "HAUT"], "n_clients"].sum())
+        A_cout    = int(_diff_cost.loc[["CRITIQUE", "HAUT"]].sum())
+        A_rev     = int(_diff_saved.loc[["CRITIQUE", "HAUT"]].sum())
+        A_roi     = round((A_rev - A_cout) / max(A_cout, 1) * 100, 0)
+
+        B_clients = int(_agg.loc["CRITIQUE", "n_clients"])
+        B_cout    = int(_diff_cost.loc["CRITIQUE"])
+        B_rev     = int(_diff_saved.loc["CRITIQUE"])
+        B_roi     = round((B_rev - B_cout) / max(B_cout, 1) * 100, 0)
+
+        top10 = _df_bi.nlargest(int(len(_df_bi) * 0.10), "expected_loss")
+        C_clients = len(top10)
+        C_cout    = C_clients * 50
+        C_rev     = int((top10["expected_loss"] * 0.35).sum())
+        C_roi     = round((C_rev - C_cout) / max(C_cout, 1) * 100, 0)
+    else:
+        A_clients, A_cout, A_rev, A_roi = 3446, 83500, 540991, 548
+        B_clients, B_cout, B_rev, B_roi = 486, 24300, 88793, 265
+        C_clients, C_cout, C_rev, C_roi = 1000, 50000, 519005, 938
+
+    scenarios = [
+        ("A", "Rétention agressive", "CRITIQUE + HAUT",
+         A_clients, A_cout, A_rev, A_roi, "⭐⭐⭐ Post-pilote", WARNING, False),
+        ("B", "Rétention équilibrée", "CRITIQUE uniquement",
+         B_clients, B_cout, B_rev, B_roi, "⭐⭐ Complémentaire", DANGER, False),
+        ("C", "Rétention chirurgicale", "Top 10 % expected loss",
+         C_clients, C_cout, C_rev, C_roi, "⭐⭐⭐⭐⭐ Pilote 3 mois", SUCCESS, True),
+    ]
+
+    cA, cB, cC = st.columns(3)
+    for col, (letter, name, scope, n, cost, rev, roi, reco, badge_col, highlight) in zip(
+        [cA, cB, cC], scenarios
+    ):
+        border = f"2px solid {ACCENT}" if highlight else f"1px solid #2D3139"
+        glow   = f"box-shadow:0 0 40px {hex_alpha(ACCENT, '33')};background:#0D1F2B" if highlight else ""
+        col.markdown(
+            f'<div style="border:{border};border-radius:14px;padding:18px 22px;{glow}">'
+            f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+            f'<div><span style="color:{badge_col};font-weight:800;font-size:1.4rem">Scénario {letter}</span>'
+            f'<div style="color:#F1F5F9;font-size:0.95rem;font-weight:600;margin-top:2px">{name}</div>'
+            f'<div style="color:#6B7280;font-size:0.72rem;margin-top:2px">{scope}</div></div>'
+            f'{"<span style=\"background:" + hex_alpha(ACCENT, "22") + ";color:" + ACCENT + ";padding:4px 10px;border-radius:999px;font-size:0.7rem;font-weight:700\">RECOMMANDÉ</span>" if highlight else ""}'
+            f'</div>'
+            f'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #252830">'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#9CA3AF;margin-bottom:6px">'
+            f'<span>Clients ciblés</span><span style="color:#E5E7EB;font-family:JetBrains Mono">{n:,}</span></div>'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#9CA3AF;margin-bottom:6px">'
+            f'<span>Coût campagne</span><span style="color:#E5E7EB;font-family:JetBrains Mono">{cost/1000:.0f} k€</span></div>'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#9CA3AF;margin-bottom:6px">'
+            f'<span>Revenu sauvé</span><span style="color:{SUCCESS};font-family:JetBrains Mono;font-weight:600">{rev/1000:.0f} k€</span></div>'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.95rem;padding-top:8px;border-top:1px solid #252830">'
+            f'<span style="color:#F1F5F9;font-weight:600">ROI net</span>'
+            f'<span style="color:{ACCENT if highlight else badge_col};font-family:JetBrains Mono;font-weight:800;font-size:1.1rem">{roi:.0f}%</span></div>'
+            f'</div>'
+            f'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #252830;color:#9CA3AF;font-size:0.72rem">'
+            f'{reco}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    # ── Section 5 · Playbook & Export ────────────────────────────────────────
+    section("📋 PLAYBOOK OPÉRATIONNEL — ACTIONS PAR SEGMENT")
+
+    playbook = pd.DataFrame([
+        {"Priorité": "P1", "Segment": "CRITIQUE",
+         "Action": "Appel commercial + offre personnalisée",
+         "Coût/client": "50 €", "Taux succès": "40 %", "Timing": "48 h"},
+        {"Priorité": "P2", "Segment": "HAUT",
+         "Action": "Email personnalisé + suivi CSAT hebdo",
+         "Coût/client": "20 €", "Taux succès": "25 %", "Timing": "1 semaine"},
+        {"Priorité": "P3", "Segment": "MOYEN",
+         "Action": "Contenu à valeur ajoutée + check-in mensuel",
+         "Coût/client": "5 €",  "Taux succès": "10 %", "Timing": "1 mois"},
+        {"Priorité": "P4", "Segment": "FAIBLE",
+         "Action": "Newsletter + programme fidélité",
+         "Coût/client": "1 €",  "Taux succès": "5 %",  "Timing": "Trimestriel"},
+    ])
+
+    _prio_colors = {"P1": DANGER, "P2": WARNING, "P3": "#FBBF24", "P4": SUCCESS}
+
+    def _color_prio(v):
+        return f"background-color:{_prio_colors.get(v, '#131720')}22;color:{_prio_colors.get(v, '#F1F5F9')};font-weight:700"
+
+    styled_pb = (
+        playbook.style
+            .map(_color_prio, subset=["Priorité"])
+            .set_table_styles([
+                {"selector": "th", "props": [("background-color", "#1A1D23"),
+                                             ("color", "#F1F5F9"),
+                                             ("font-family", "Inter"),
+                                             ("font-size", "0.75rem"),
+                                             ("text-transform", "uppercase"),
+                                             ("letter-spacing", "0.05em")]},
+                {"selector": "td", "props": [("background-color", "#131720"),
+                                             ("color", "#E5E7EB"),
+                                             ("font-family", "Inter"),
+                                             ("font-size", "0.85rem")]},
+            ])
+    )
+    st.dataframe(styled_pb, use_container_width=True, hide_index=True)
+
+    # Export CSV
+    st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
+
+    _csv_path = ROOT / "reports" / "segmentation_clients_v2.csv"
+    if _has_xgb:
+        _export_df = _df_bi[["customer_id", "customer_segment", "total_revenue",
+                             "churn_proba", "segment", "expected_loss"]].copy()
+        _export_df = _export_df.rename(columns={"segment": "risk_segment"})
+        _export_df = _export_df.sort_values("expected_loss", ascending=False)
+        _csv_bytes = _export_df.to_csv(index=False).encode("utf-8")
+    elif _csv_path.exists():
+        _csv_bytes = _csv_path.read_bytes()
+    else:
+        _csv_bytes = b"customer_id,risk_segment,expected_loss\n"
+
+    st.download_button(
+        label="📥  Exporter la segmentation complète (CSV · 10 000 clients)",
+        data=_csv_bytes,
+        file_name="segmentation_clients_v2.csv",
+        mime="text/csv",
+        use_container_width=True,
+    )
