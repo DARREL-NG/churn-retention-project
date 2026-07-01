@@ -77,8 +77,8 @@ html, body, [class*="css"], .stApp {
 
 /* ── App background ── */
 .stApp {
-    background: #0E1117;
-    color: #F1F5F9;
+    background: #FAFBFC;
+    color: #0F172A;
 }
 
 /* Hide Streamlit chrome */
@@ -90,28 +90,28 @@ header { visibility: hidden; }
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: #0E1117; }
-::-webkit-scrollbar-thumb { background: #2D3139; border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: #00D9FF44; }
+::-webkit-scrollbar-track { background: #FAFBFC; }
+::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #6366F144; }
 
 /* ══════════════════════════════════════════════════════════
    SIDEBAR — PREMIUM NAVIGATION
 ══════════════════════════════════════════════════════════ */
 [data-testid="stSidebar"] {
-    background: #0A0D12 !important;
-    border-right: 1px solid #1E2330 !important;
+    background: #FFFFFF !important;
+    border-right: 1px solid #F0F2F5 !important;
     padding: 0 !important;
 }
 [data-testid="stSidebar"] > div:first-child {
     padding: 0 !important;
 }
 [data-testid="stSidebar"] * {
-    color: #9CA3AF !important;
+    color: #64748B !important;
 }
 [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] h3 {
-    color: #F1F5F9 !important;
+    color: #0F172A !important;
 }
 
 /* ── Sidebar radio as nav pills ── */
@@ -127,18 +127,18 @@ header { visibility: hidden; }
     transition: all 0.15s ease !important;
     font-size: 0.875rem !important;
     font-weight: 500 !important;
-    color: #9CA3AF !important;
+    color: #64748B !important;
     border: none !important;
 }
 [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-    background: #1A1D23 !important;
-    color: #F1F5F9 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
 }
 [data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"] + label,
 [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
-    background: linear-gradient(135deg, #00D9FF11, #00D9FF22) !important;
-    color: #00D9FF !important;
-    border-left: 2px solid #00D9FF !important;
+    background: linear-gradient(135deg, #6366F111, #6366F122) !important;
+    color: #6366F1 !important;
+    border-left: 2px solid #6366F1 !important;
 }
 [data-testid="stSidebar"] [data-testid="stRadio"] [data-baseweb="radio"] {
     display: none !important;
@@ -146,11 +146,11 @@ header { visibility: hidden; }
 
 /* ── Sidebar slider ── */
 [data-testid="stSidebar"] [data-testid="stSlider"] div[role="slider"] {
-    background: #00D9FF !important;
-    border: 2px solid #00D9FF !important;
+    background: #6366F1 !important;
+    border: 2px solid #6366F1 !important;
 }
 [data-testid="stSidebar"] [data-testid="stSlider"] div[data-testid="stSliderTrackFill"] {
-    background: #00D9FF !important;
+    background: #6366F1 !important;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -165,8 +165,8 @@ header { visibility: hidden; }
    KPI CARDS — PREMIUM
 ══════════════════════════════════════════════════════════ */
 .kpi-card {
-    background: #1A1D23;
-    border: 1px solid #2D3139;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
     border-radius: 16px;
     padding: 22px 20px;
     position: relative;
@@ -181,14 +181,14 @@ header { visibility: hidden; }
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 2px;
-    background: var(--accent, #00D9FF);
+    background: var(--accent, #6366F1);
     opacity: 0;
     transition: opacity 0.2s ease;
 }
 .kpi-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px #2D3139;
-    border-color: #3D4149;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.08), 0 0 0 1px #E5E7EB;
+    border-color: #6366F1;
 }
 .kpi-card:hover::before { opacity: 1; }
 .kpi-icon {
@@ -201,7 +201,7 @@ header { visibility: hidden; }
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #6B7280;
+    color: #64748B;
     margin-bottom: 6px;
 }
 .kpi-value {
@@ -215,7 +215,7 @@ header { visibility: hidden; }
 .kpi-sub {
     font-size: 0.75rem;
     font-weight: 400;
-    color: #6B7280;
+    color: #64748B;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -237,9 +237,9 @@ header { visibility: hidden; }
     font-weight: 600;
     letter-spacing: 0.02em;
 }
-.risk-low    { background: #022C22; color: #10B981; border: 1px solid #064E3B; }
-.risk-medium { background: #1C1407; color: #F59E0B; border: 1px solid #78350F; }
-.risk-high   { background: #1F0808; color: #EF4444; border: 1px solid #7F1D1D; }
+.risk-low    { background: #ECFDF5; color: #10B981; border: 1px solid #D1FAE5; }
+.risk-medium { background: #FFFBEB; color: #F59E0B; border: 1px solid #FFEDD5; }
+.risk-high   { background: #FEF2F2; color: #EF4444; border: 1px solid #FEE2E2; }
 
 /* ══════════════════════════════════════════════════════════
    SECTION HEADERS
@@ -250,13 +250,13 @@ header { visibility: hidden; }
     gap: 10px;
     margin: 28px 0 16px 0;
     padding-bottom: 12px;
-    border-bottom: 1px solid #1E2330;
+    border-bottom: 1px solid #F0F2F5;
 }
 .section-header-dot {
     width: 6px; height: 6px;
     border-radius: 50%;
-    background: #00D9FF;
-    box-shadow: 0 0 8px #00D9FF88;
+    background: #6366F1;
+    box-shadow: 0 0 8px #6366F188;
     flex-shrink: 0;
 }
 .section-header-text {
@@ -264,7 +264,7 @@ header { visibility: hidden; }
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: #9CA3AF;
+    color: #64748B;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -274,8 +274,8 @@ header { visibility: hidden; }
     background: transparent !important;
 }
 [data-testid="stTabs"] [data-baseweb="tab-list"] {
-    background: #1A1D23 !important;
-    border: 1px solid #2D3139 !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
     border-radius: 12px !important;
     padding: 4px !important;
     gap: 2px !important;
@@ -287,19 +287,19 @@ header { visibility: hidden; }
     padding: 8px 18px !important;
     font-size: 0.83rem !important;
     font-weight: 500 !important;
-    color: #6B7280 !important;
+    color: #64748B !important;
     border: none !important;
     transition: all 0.15s ease !important;
 }
 [data-testid="stTabs"] [data-baseweb="tab"]:hover {
-    background: #252830 !important;
-    color: #9CA3AF !important;
+    background: #F0F2F5 !important;
+    color: #64748B !important;
 }
 [data-testid="stTabs"] [aria-selected="true"] {
-    background: linear-gradient(135deg, #00D9FF18, #00D9FF28) !important;
-    color: #00D9FF !important;
+    background: linear-gradient(135deg, #6366F118, #6366F128) !important;
+    color: #6366F1 !important;
     font-weight: 600 !important;
-    box-shadow: inset 0 0 0 1px #00D9FF44 !important;
+    box-shadow: inset 0 0 0 1px #6366F144 !important;
 }
 [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
     display: none !important;
@@ -312,42 +312,42 @@ header { visibility: hidden; }
    INPUTS & FORMS
 ══════════════════════════════════════════════════════════ */
 [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"] {
-    background: #00D9FF !important;
-    border: 2px solid #0E1117 !important;
-    box-shadow: 0 0 0 3px #00D9FF44 !important;
+    background: #6366F1 !important;
+    border: 2px solid #FAFBFC !important;
+    box-shadow: 0 0 0 3px #6366F144 !important;
     width: 18px !important; height: 18px !important;
 }
 [data-testid="stSlider"] [data-testid="stSliderTrackFill"] {
-    background: linear-gradient(90deg, #00D9FF88, #00D9FF) !important;
+    background: linear-gradient(90deg, #6366F188, #6366F1) !important;
 }
 [data-testid="stSlider"] [data-testid="stSliderTrack"] {
-    background: #2D3139 !important;
+    background: #E5E7EB !important;
 }
 
 .stSelectbox [data-baseweb="select"] {
-    background: #1A1D23 !important;
-    border-color: #2D3139 !important;
+    background: #FFFFFF !important;
+    border-color: #E5E7EB !important;
     border-radius: 8px !important;
 }
 .stSelectbox [data-baseweb="select"]:hover {
-    border-color: #00D9FF44 !important;
+    border-color: #6366F144 !important;
 }
 .stSelectbox [data-baseweb="select"] * {
-    background: #1A1D23 !important;
-    color: #F1F5F9 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
 }
 
 [data-testid="stForm"] {
-    background: #1A1D23 !important;
-    border: 1px solid #2D3139 !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
     border-radius: 16px !important;
     padding: 24px !important;
 }
 
 /* ── Submit button ── */
 [data-testid="stFormSubmitButton"] button {
-    background: linear-gradient(135deg, #00D9FF, #0099BB) !important;
-    color: #0E1117 !important;
+    background: linear-gradient(135deg, #6366F1, #4F46E5) !important;
+    color: #FAFBFC !important;
     font-weight: 700 !important;
     font-size: 0.9rem !important;
     border: none !important;
@@ -355,29 +355,29 @@ header { visibility: hidden; }
     padding: 12px 32px !important;
     letter-spacing: 0.02em !important;
     transition: all 0.2s ease !important;
-    box-shadow: 0 4px 20px #00D9FF44 !important;
+    box-shadow: 0 4px 20px #6366F144 !important;
 }
 [data-testid="stFormSubmitButton"] button:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 8px 30px #00D9FF66 !important;
+    box-shadow: 0 8px 30px #6366F166 !important;
 }
 
 /* ══════════════════════════════════════════════════════════
    INFO / WARNING / SUCCESS BOXES
 ══════════════════════════════════════════════════════════ */
 [data-testid="stInfo"] {
-    background: #0D1F2B !important;
-    border-left: 3px solid #00D9FF !important;
+    background: #EEF2FF !important;
+    border-left: 3px solid #6366F1 !important;
     border-radius: 0 10px 10px 0 !important;
-    color: #9CA3AF !important;
+    color: #64748B !important;
 }
 [data-testid="stSuccess"] {
-    background: #022C22 !important;
+    background: #ECFDF5 !important;
     border-left: 3px solid #10B981 !important;
     border-radius: 0 10px 10px 0 !important;
 }
 [data-testid="stWarning"] {
-    background: #1C1407 !important;
+    background: #FFFBEB !important;
     border-left: 3px solid #F59E0B !important;
     border-radius: 0 10px 10px 0 !important;
 }
@@ -388,7 +388,7 @@ header { visibility: hidden; }
 [data-testid="stDataFrame"] {
     border-radius: 12px !important;
     overflow: hidden !important;
-    border: 1px solid #2D3139 !important;
+    border: 1px solid #E5E7EB !important;
 }
 [data-testid="stDataFrame"] iframe {
     border-radius: 12px !important;
@@ -398,12 +398,12 @@ header { visibility: hidden; }
    EXPANDER
 ══════════════════════════════════════════════════════════ */
 [data-testid="stExpander"] {
-    background: #1A1D23 !important;
-    border: 1px solid #2D3139 !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
     border-radius: 12px !important;
 }
 [data-testid="stExpander"] summary {
-    color: #9CA3AF !important;
+    color: #64748B !important;
     font-weight: 500 !important;
     font-size: 0.875rem !important;
 }
@@ -412,19 +412,19 @@ header { visibility: hidden; }
    METRIC WIDGET OVERRIDE
 ══════════════════════════════════════════════════════════ */
 [data-testid="stMetric"] {
-    background: #1A1D23 !important;
-    border: 1px solid #2D3139 !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5E7EB !important;
     border-radius: 12px !important;
     padding: 16px !important;
 }
 [data-testid="stMetricValue"] {
-    color: #F1F5F9 !important;
+    color: #0F172A !important;
     font-size: 1.8rem !important;
     font-weight: 800 !important;
     letter-spacing: -0.03em !important;
 }
 [data-testid="stMetricLabel"] {
-    color: #6B7280 !important;
+    color: #64748B !important;
     font-size: 0.72rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
@@ -442,8 +442,8 @@ header { visibility: hidden; }
 /* ── Hero strip ── */
 .hero {
     background: linear-gradient(135deg,
-        #0A1628 0%, #0E1A2E 30%, #121825 60%, #0E1117 100%);
-    border-bottom: 1px solid #1E2330;
+        #F4F6F8 0%, #F4F6F8 30%, #FFFFFF 60%, #FAFBFC 100%);
+    border-bottom: 1px solid #F0F2F5;
     padding: 28px 2rem 24px;
     margin: 0 -2rem 28px;
     position: relative;
@@ -454,7 +454,7 @@ header { visibility: hidden; }
     position: absolute;
     top: -60px; right: -60px;
     width: 280px; height: 280px;
-    background: radial-gradient(circle, #00D9FF0A 0%, transparent 70%);
+    background: radial-gradient(circle, #6366F10A 0%, transparent 70%);
     pointer-events: none;
 }
 .hero-eyebrow {
@@ -462,7 +462,7 @@ header { visibility: hidden; }
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: #00D9FF;
+    color: #6366F1;
     margin-bottom: 8px;
     display: flex;
     align-items: center;
@@ -472,20 +472,20 @@ header { visibility: hidden; }
     content: '';
     display: inline-block;
     width: 16px; height: 1px;
-    background: #00D9FF;
+    background: #6366F1;
 }
 .hero-title {
     font-size: 1.9rem;
     font-weight: 800;
     letter-spacing: -0.04em;
-    color: #F1F5F9;
+    color: #0F172A;
     line-height: 1.1;
     margin: 0 0 8px;
 }
-.hero-title span { color: #00D9FF; }
+.hero-title span { color: #6366F1; }
 .hero-sub {
     font-size: 0.85rem;
-    color: #6B7280;
+    color: #64748B;
     font-weight: 400;
     line-height: 1.5;
 }
@@ -507,8 +507,8 @@ header { visibility: hidden; }
 
 /* ── Model selector card ── */
 .model-card {
-    background: #1A1D23;
-    border: 1px solid #2D3139;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
     border-radius: 12px;
     padding: 14px 16px;
     cursor: pointer;
@@ -516,33 +516,33 @@ header { visibility: hidden; }
     position: relative;
 }
 .model-card.active {
-    border-color: #00D9FF;
-    background: #0D1F2B;
-    box-shadow: 0 0 0 1px #00D9FF22, 0 4px 20px #00000040;
+    border-color: #6366F1;
+    background: #EEF2FF;
+    box-shadow: 0 0 0 1px #6366F122, 0 4px 20px #0F172A1A;
 }
 .model-card.active::before {
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 2px;
-    background: #00D9FF;
+    background: #6366F1;
     border-radius: 12px 12px 0 0;
 }
 .model-card-title {
     font-size: 0.82rem;
     font-weight: 700;
-    color: #F1F5F9;
+    color: #0F172A;
     margin-bottom: 2px;
 }
 .model-card-sub {
     font-size: 0.72rem;
-    color: #6B7280;
+    color: #64748B;
     line-height: 1.4;
 }
 .model-card-metric {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.7rem;
-    color: #00D9FF;
+    color: #6366F1;
     font-weight: 500;
     margin-top: 8px;
 }
@@ -552,21 +552,21 @@ header { visibility: hidden; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #252830;
-    border: 1px solid #2D3139;
+    background: #F0F2F5;
+    border: 1px solid #E5E7EB;
     border-radius: 999px;
     padding: 4px 12px;
     font-size: 0.75rem;
     font-weight: 500;
-    color: #9CA3AF;
+    color: #64748B;
     font-variant-numeric: tabular-nums;
 }
-.stat-pill strong { color: #F1F5F9; }
+.stat-pill strong { color: #0F172A; }
 
 /* ── Prediction result card ── */
 .pred-card {
-    background: #1A1D23;
-    border: 1px solid #2D3139;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
     border-radius: 16px;
     padding: 24px;
     text-align: center;
@@ -583,14 +583,14 @@ header { visibility: hidden; }
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #6B7280;
+    color: #64748B;
     margin-top: 4px;
 }
 
 /* ── Comparison card ── */
 .compare-card {
-    background: #1A1D23;
-    border: 1px solid #2D3139;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
     border-radius: 14px;
     padding: 20px;
     height: 100%;
@@ -601,27 +601,27 @@ header { visibility: hidden; }
     justify-content: space-between;
     margin-bottom: 16px;
     padding-bottom: 12px;
-    border-bottom: 1px solid #252830;
+    border-bottom: 1px solid #F0F2F5;
 }
 .compare-card-title {
     font-size: 0.8rem;
     font-weight: 700;
-    color: #F1F5F9;
+    color: #0F172A;
 }
 .compare-metric-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 6px 0;
-    border-bottom: 1px solid #1A1D23;
+    border-bottom: 1px solid #FFFFFF;
     font-size: 0.78rem;
 }
 .compare-metric-row:last-child { border-bottom: none; }
-.compare-metric-label { color: #6B7280; }
+.compare-metric-label { color: #64748B; }
 .compare-metric-value {
     font-family: 'JetBrains Mono', monospace;
     font-weight: 600;
-    color: #F1F5F9;
+    color: #0F172A;
 }
 
 /* ── Sidebar nav label ── */
@@ -630,13 +630,13 @@ header { visibility: hidden; }
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: #374151 !important;
+    color: #94A3B8 !important;
     padding: 16px 16px 6px;
 }
 
 /* ── Progress bar ── */
 .prog-bar-track {
-    background: #252830;
+    background: #F0F2F5;
     border-radius: 999px;
     height: 6px;
     overflow: hidden;
@@ -649,10 +649,10 @@ header { visibility: hidden; }
 }
 
 /* ── Divider ── */
-hr { border: none; border-top: 1px solid #1E2330 !important; margin: 24px 0 !important; }
+hr { border: none; border-top: 1px solid #F0F2F5 !important; margin: 24px 0 !important; }
 
 /* ── Caption ── */
-.stCaption { color: #4B5563 !important; font-size: 0.73rem !important; }
+.stCaption { color: #94A3B8 !important; font-size: 0.73rem !important; }
 
 /* ── Plotly dark override ── */
 .js-plotly-plot .plotly { border-radius: 12px; }
@@ -666,8 +666,8 @@ hr { border: none; border-top: 1px solid #1E2330 !important; margin: 24px 0 !imp
 
 /* ── Glow pulse on active model badge ── */
 @keyframes glow {
-    0%, 100% { box-shadow: 0 0 8px #00D9FF44; }
-    50%       { box-shadow: 0 0 20px #00D9FF88; }
+    0%, 100% { box-shadow: 0 0 8px #6366F144; }
+    50%       { box-shadow: 0 0 20px #6366F188; }
 }
 .glow-pulse { animation: glow 2.5s ease-in-out infinite; }
 </style>
@@ -675,14 +675,14 @@ hr { border: none; border-top: 1px solid #1E2330 !important; margin: 24px 0 !imp
 
 # ── Plotly template ────────────────────────────────────────────────────────────
 PLOTLY = dict(
-    template="plotly_dark",
-    paper_bgcolor="#1A1D23",
-    plot_bgcolor="#1A1D23",
-    font=dict(family="Inter", color="#9CA3AF", size=12),
+    template="plotly_white",
+    paper_bgcolor="#FFFFFF",
+    plot_bgcolor="#FFFFFF",
+    font=dict(family="Inter", color="#334155", size=12),
     margin=dict(l=12, r=12, t=36, b=12),
 )
-GRID_COLOR = "#1E2330"
-ACCENT     = "#00D9FF"
+GRID_COLOR = "#F0F2F5"
+ACCENT     = "#6366F1"
 SUCCESS    = "#10B981"
 WARNING    = "#F59E0B"
 DANGER     = "#EF4444"
@@ -698,12 +698,12 @@ def hex_alpha(hex6: str, alpha_hex: str) -> str:
 MODEL_COLORS = {
     "XGBoost":           ACCENT,                # nouveau champion Precision/PR-AUC
     "Random Forest":     SUCCESS,
-    "LightGBM":          "#22D3EE",
-    "LogReg (baseline)": "#818CF8",
-    "MLP":               "#F472B6",
-    "RF Calibrated":     "#34D399",             # variante verte
-    "LightGBM Cal.":     "#38BDF8",             # variante bleue
-    "XGBoost Cal.":      "#7DD3FC",             # variante cyan clair
+    "LightGBM":          "#06B6D4",
+    "LogReg (baseline)": "#8B5CF6",
+    "MLP":               "#EC4899",
+    "RF Calibrated":     "#10B981",             # variante verte
+    "LightGBM Cal.":     "#0EA5E9",             # variante bleue
+    "XGBoost Cal.":      "#38BDF8",             # variante cyan clair
 }
 
 # 8 modèles = 4 originaux + XGBoost + 3 calibrés
@@ -934,14 +934,14 @@ def shap_waterfall(shap_row, feat_names, proba, base_val, color: str = ACCENT) -
     idx = np.argsort(np.abs(shap_row))[::-1][:12]
     names = [feat_names[i] for i in idx][::-1]
     vals  = shap_row[idx][::-1]
-    colors = [DANGER if v > 0 else "#818CF8" for v in vals]
+    colors = [DANGER if v > 0 else "#8B5CF6" for v in vals]
 
     fig = go.Figure(go.Bar(
         x=vals, y=names, orientation="h",
         marker=dict(color=colors, line=dict(width=0)),
         text=[f"{v:+.4f}" for v in vals],
         textposition="outside",
-        textfont=dict(size=10, family="JetBrains Mono", color="#6B7280"),
+        textfont=dict(size=10, family="JetBrains Mono", color="#64748B"),
         hovertemplate="<b>%{y}</b><br>SHAP: %{x:+.4f}<extra></extra>",
     ))
     fig.update_layout(
@@ -952,10 +952,10 @@ def shap_waterfall(shap_row, feat_names, proba, base_val, color: str = ACCENT) -
                 f"Churn probability: <b style='color:{DANGER}'>{proba:.1%}</b>"
                 f"  ·  Base rate: {base_val:.3f}"
             ),
-            font=dict(size=13, color="#F1F5F9"), x=0,
+            font=dict(size=13, color="#0F172A"), x=0,
         ),
         xaxis=dict(title="SHAP value", gridcolor=GRID_COLOR, zeroline=True,
-                   zerolinecolor="#3D4149", zerolinewidth=1),
+                   zerolinecolor="#E5E7EB", zerolinewidth=1),
         yaxis=dict(gridcolor="rgba(0,0,0,0)"),
         height=400,
         showlegend=False,
@@ -969,9 +969,9 @@ def shap_waterfall(shap_row, feat_names, proba, base_val, color: str = ACCENT) -
 with st.sidebar:
     # ── Brand ────────────────────────────────────────────────────────────────
     st.markdown(
-        '<div style="padding:20px 16px 16px;border-bottom:1px solid #1E2330;margin-bottom:8px">'
-        '<div style="font-size:1rem;font-weight:800;color:#F1F5F9 !important">◈ Churn Intelligence</div>'
-        '<div style="font-size:0.65rem;color:#6B7280 !important;margin-top:2px">AI Platform · EFREI M1 · RNCP40875</div>'
+        '<div style="padding:20px 16px 16px;border-bottom:1px solid #F0F2F5;margin-bottom:8px">'
+        '<div style="font-size:1rem;font-weight:800;color:#0F172A !important">◈ Churn Intelligence</div>'
+        '<div style="font-size:0.65rem;color:#64748B !important;margin-top:2px">AI Platform · EFREI M1 · RNCP40875</div>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -979,7 +979,7 @@ with st.sidebar:
     # ── Stratégie business ────────────────────────────────────────────────────
     st.markdown(
         '<p style="font-size:0.7rem;font-weight:700;text-transform:uppercase;'
-        'letter-spacing:0.1em;color:#9CA3AF !important;margin:12px 0 4px 0">Stratégie</p>',
+        'letter-spacing:0.1em;color:#64748B !important;margin:12px 0 4px 0">Stratégie</p>',
         unsafe_allow_html=True,
     )
     strategy_key = st.radio(
@@ -991,11 +991,11 @@ with st.sidebar:
     cfg = STRATEGIES[strategy_key]
 
     st.markdown(
-        f'<div style="margin:6px 0 12px;padding:10px 12px;background:#0D1F2B;'
+        f'<div style="margin:6px 0 12px;padding:10px 12px;background:#EEF2FF;'
         f'border-left:3px solid {cfg["badge_color"]};border-radius:0 8px 8px 0">'
         f'<div style="font-size:0.68rem;font-weight:700;color:{cfg["badge_color"]} !important;'
         f'text-transform:uppercase;margin-bottom:3px">{cfg["headline"]}</div>'
-        f'<div style="font-size:0.71rem;color:#9CA3AF !important;line-height:1.5">{cfg["desc"]}</div>'
+        f'<div style="font-size:0.71rem;color:#64748B !important;line-height:1.5">{cfg["desc"]}</div>'
         f'<div style="font-size:0.62rem;color:{cfg["badge_color"]} !important;margin-top:6px;opacity:0.8">{cfg["metrics"]}</div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -1006,7 +1006,7 @@ with st.sidebar:
     # ── Sélection modèle (4 modèles) ─────────────────────────────────────────
     st.markdown(
         '<p style="font-size:0.7rem;font-weight:700;text-transform:uppercase;'
-        'letter-spacing:0.1em;color:#9CA3AF !important;margin:0 0 4px 0">Modèle actif</p>',
+        'letter-spacing:0.1em;color:#64748B !important;margin:0 0 4px 0">Modèle actif</p>',
         unsafe_allow_html=True,
     )
 
@@ -1023,11 +1023,11 @@ with st.sidebar:
     _mc = MODEL_INFO[selected_model]
     _mc_color = MODEL_COLORS[selected_model]
     st.markdown(
-        f'<div style="margin:6px 0 0;padding:10px 12px;background:#131720;'
+        f'<div style="margin:6px 0 0;padding:10px 12px;background:#F4F6F8;'
         f'border:1px solid {hex_alpha(_mc_color,"44")};border-radius:8px">'
         f'<div style="font-size:0.75rem;font-weight:700;color:{_mc_color} !important;margin-bottom:4px">'
         f'{_mc["icon"]} {_mc["tag"]}</div>'
-        f'<div style="font-size:0.71rem;color:#9CA3AF !important;line-height:1.5">{_mc["desc"]}</div>'
+        f'<div style="font-size:0.71rem;color:#64748B !important;line-height:1.5">{_mc["desc"]}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -1037,7 +1037,7 @@ with st.sidebar:
     # ── Seuil de décision ─────────────────────────────────────────────────────
     st.markdown(
         '<p style="font-size:0.7rem;font-weight:700;text-transform:uppercase;'
-        'letter-spacing:0.1em;color:#9CA3AF !important;margin:0 0 4px 0">Seuil de décision</p>',
+        'letter-spacing:0.1em;color:#64748B !important;margin:0 0 4px 0">Seuil de décision</p>',
         unsafe_allow_html=True,
     )
     _thresh_key = MODEL_THRESH_KEY.get(selected_model, selected_model)
@@ -1053,7 +1053,7 @@ with st.sidebar:
     st.markdown(
         f'<div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-top:-8px">'
         f'<span style="color:{_mc_color} !important;font-weight:700">cut-off = {threshold:.2f}</span>'
-        f'<span style="color:#4B5563 !important">optimal F1 = {_default_t:.2f}</span>'
+        f'<span style="color:#94A3B8 !important">optimal F1 = {_default_t:.2f}</span>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -1067,7 +1067,7 @@ with st.sidebar:
     st.caption("SHAP TreeExplainer · PR-AUC optimisé")
 
     st.markdown(
-        f'<div style="margin-top:18px;padding:8px 12px;background:#0D1F2B;'
+        f'<div style="margin-top:18px;padding:8px 12px;background:#EEF2FF;'
         f'border:1px solid {hex_alpha(ACCENT, "44")};border-radius:8px;text-align:center">'
         f'<span style="color:{ACCENT};font-size:0.7rem;font-weight:700;letter-spacing:0.08em">'
         f'v2.0 · POST-SOUTENANCE</span></div>',
@@ -1096,13 +1096,13 @@ st.markdown(f"""
                      background:{color_active}11">
             {MODEL_INFO[selected_model]['icon']} {selected_model}
         </span>
-        <span class="hero-badge" style="color:#6B7280;border-color:#2D3139;background:#1A1D23">
+        <span class="hero-badge" style="color:#64748B;border-color:#E5E7EB;background:#FFFFFF">
             threshold = {threshold:.2f}
         </span>
-        <span class="hero-badge" style="color:#6B7280;border-color:#2D3139;background:#1A1D23">
+        <span class="hero-badge" style="color:#64748B;border-color:#E5E7EB;background:#FFFFFF">
             {churn_rate:.1%} churn rate
         </span>
-        <span class="hero-badge" style="color:#6B7280;border-color:#2D3139;background:#1A1D23">
+        <span class="hero-badge" style="color:#64748B;border-color:#E5E7EB;background:#FFFFFF">
             ${rev_risk:,.0f} at risk
         </span>
     </div>
@@ -1145,7 +1145,7 @@ with tab_overview:
                     color=SUCCESS), unsafe_allow_html=True)
     k5.markdown(kpi("⊘", "Churners Detected",
                     f"{n_churners:,}", f"of {len(df_raw):,} total",
-                    color="#818CF8"), unsafe_allow_html=True)
+                    color="#8B5CF6"), unsafe_allow_html=True)
     # Nouveau KPI v2 — ROI Pilote (Scénario C, top 10% expected loss)
     k6.markdown(kpi("▲", "ROI Pilote (Scén. C)",
                     "938%", "Top 10% expected loss · 3-mo pilot",
@@ -1188,12 +1188,12 @@ with tab_overview:
                 showlegend=False,
             ))
 
-        fig.add_vline(x=churn_rate, line_dash="dot", line_color="#3D4149",
+        fig.add_vline(x=churn_rate, line_dash="dot", line_color="#E5E7EB",
                       annotation_text=f"avg {churn_rate:.1%}",
-                      annotation_font_size=10, annotation_font_color="#6B7280")
+                      annotation_font_size=10, annotation_font_color="#64748B")
         fig.update_layout(
             **PLOTLY,
-            title=dict(text="Churn Rate by Segment", font=dict(size=13, color="#F1F5F9"), x=0),
+            title=dict(text="Churn Rate by Segment", font=dict(size=13, color="#0F172A"), x=0),
             xaxis=dict(tickformat=".0%", gridcolor=GRID_COLOR, title=""),
             yaxis=dict(gridcolor="rgba(0,0,0,0)", title=""),
             height=240, barmode="overlay", bargap=0.4,
@@ -1209,7 +1209,7 @@ with tab_overview:
             labels=ct.contract, values=ct.rate,
             hole=0.65,
             marker=dict(colors=[DANGER, WARNING, SUCCESS],
-                        line=dict(color="#0E1117", width=3)),
+                        line=dict(color="#FAFBFC", width=3)),
             textinfo="label+percent",
             textfont=dict(size=11, family="Inter"),
             hovertemplate="<b>%{label}</b><br>Churn rate: %{value:.1%}<extra></extra>",
@@ -1217,11 +1217,11 @@ with tab_overview:
         fig.add_annotation(
             text=f"<b>{ct['rate'].max():.0%}</b><br><span style='font-size:10'>max</span>",
             x=0.5, y=0.5, showarrow=False,
-            font=dict(size=16, color="#F1F5F9", family="Inter"),
+            font=dict(size=16, color="#0F172A", family="Inter"),
         )
         fig.update_layout(
             **PLOTLY,
-            title=dict(text="Churn by Contract Type", font=dict(size=13, color="#F1F5F9"), x=0),
+            title=dict(text="Churn by Contract Type", font=dict(size=13, color="#0F172A"), x=0),
             height=240, showlegend=True,
             legend=dict(orientation="h", y=-0.15, x=0.5, xanchor="center",
                         font=dict(size=10)),
@@ -1248,7 +1248,7 @@ with tab_overview:
             ))
         fig.update_layout(
             **PLOTLY,
-            title=dict(text="CSAT Score Distribution", font=dict(size=13, color="#F1F5F9"), x=0),
+            title=dict(text="CSAT Score Distribution", font=dict(size=13, color="#0F172A"), x=0),
             yaxis=dict(title="CSAT", gridcolor=GRID_COLOR),
             height=260, violingap=0.3, legend=dict(x=0.7, y=0.98, font=dict(size=10)),
         )
@@ -1267,7 +1267,7 @@ with tab_overview:
         fig.update_layout(
             **PLOTLY,
             title=dict(text="Tenure vs Logins · Churn pattern",
-                       font=dict(size=13, color="#F1F5F9"), x=0),
+                       font=dict(size=13, color="#0F172A"), x=0),
             xaxis=dict(title="Tenure (months)", gridcolor=GRID_COLOR),
             yaxis=dict(title="Monthly logins", gridcolor=GRID_COLOR),
             height=260, legend=dict(title="", x=0.6, y=0.98, font=dict(size=10)),
@@ -1292,7 +1292,7 @@ with tab_overview:
         ))
         fig.update_layout(
             **PLOTLY,
-            title=dict(text="Revenue at Risk ($K)", font=dict(size=13, color="#F1F5F9"), x=0),
+            title=dict(text="Revenue at Risk ($K)", font=dict(size=13, color="#0F172A"), x=0),
             xaxis=dict(title="", gridcolor=GRID_COLOR),
             yaxis=dict(gridcolor="rgba(0,0,0,0)"),
             height=260, showlegend=False,
@@ -1307,10 +1307,10 @@ with tab_overview:
         m1, m2, m3, m4, m5, m6 = st.columns(6)
         for col, metric, label, icon, color in [
             (m1, "pr_auc",    "PR-AUC",    "◎", ACCENT),
-            (m2, "roc_auc",   "ROC-AUC",   "◎", "#818CF8"),
+            (m2, "roc_auc",   "ROC-AUC",   "◎", "#8B5CF6"),
             (m3, "recall",    "Recall",    "◎", SUCCESS),
             (m4, "f1",        "F1 Score",  "◎", WARNING),
-            (m5, "precision", "Precision", "◎", "#F472B6"),
+            (m5, "precision", "Precision", "◎", "#EC4899"),
             (m6, "accuracy",  "Accuracy",  "◎", hex_alpha(ACCENT, "99")),
         ]:
             col.markdown(
@@ -1355,13 +1355,13 @@ with tab_overview:
                 })
                 .map(_color_proba, subset=["churn_proba"])
                 .set_table_styles([
-                    {"selector": "th", "props": [("background-color", "#1A1D23"),
-                                                 ("color", "#F1F5F9"),
+                    {"selector": "th", "props": [("background-color", "#FFFFFF"),
+                                                 ("color", "#0F172A"),
                                                  ("font-family", "Inter"),
                                                  ("font-size", "0.75rem"),
                                                  ("text-transform", "uppercase"),
                                                  ("letter-spacing", "0.05em")]},
-                    {"selector": "td", "props": [("background-color", "#131720"),
+                    {"selector": "td", "props": [("background-color", "#F4F6F8"),
                                                  ("color", "#E5E7EB"),
                                                  ("font-family", "JetBrains Mono"),
                                                  ("font-size", "0.82rem")]},
@@ -1386,8 +1386,8 @@ with tab_predict:
         st.markdown(
             '<div style="margin-bottom:20px">'
             '<div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;'
-            'letter-spacing:0.1em;color:#6B7280;margin-bottom:4px">Customer Profile</div>'
-            '<div style="font-size:0.8rem;color:#4B5563">'
+            'letter-spacing:0.1em;color:#64748B;margin-bottom:4px">Customer Profile</div>'
+            '<div style="font-size:0.8rem;color:#94A3B8">'
             'Adjust the signals below to score a customer\'s churn risk in real-time.</div>'
             '</div>',
             unsafe_allow_html=True,
@@ -1397,7 +1397,7 @@ with tab_predict:
         st.markdown(
             f'<div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;'
             f'letter-spacing:0.1em;color:{ACCENT};margin-bottom:12px;'
-            f'padding:8px 12px;background:#0D1F2B;border-radius:8px;'
+            f'padding:8px 12px;background:#EEF2FF;border-radius:8px;'
             f'border-left:2px solid {ACCENT}">⚡ Top SHAP signals — highest churn impact</div>',
             unsafe_allow_html=True,
         )
@@ -1498,14 +1498,14 @@ with tab_predict:
                 f'<div class="pred-card">'
                 f'<div class="pred-label">Classification</div>'
                 f'<div class="pred-proba" style="color:{color_result}">{cls_label}</div>'
-                f'<div style="margin-top:10px;font-size:0.72rem;color:#6B7280">threshold = {threshold:.2f}</div>'
+                f'<div style="margin-top:10px;font-size:0.72rem;color:#64748B">threshold = {threshold:.2f}</div>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
             r3.markdown(
                 f'<div class="pred-card">'
                 f'<div class="pred-label">Model</div>'
-                f'<div style="font-size:1.1rem;font-weight:800;color:#F1F5F9;margin:10px 0;line-height:1.2">{selected_model}</div>'
+                f'<div style="font-size:1.1rem;font-weight:800;color:#0F172A;margin:10px 0;line-height:1.2">{selected_model}</div>'
                 f'<div style="font-family:\'JetBrains Mono\',monospace;font-size:0.65rem;color:{cfg["badge_color"]}">{cfg["metrics"]}</div>'
                 f'</div>',
                 unsafe_allow_html=True,
@@ -1517,17 +1517,17 @@ with tab_predict:
                 fig_g = go.Figure(go.Indicator(
                     mode="gauge+number",
                     value=proba * 100,
-                    number={"suffix": "%", "font": {"size": 30, "color": "#F1F5F9",
+                    number={"suffix": "%", "font": {"size": 30, "color": "#0F172A",
                                                     "family": "Inter"}},
                     gauge={
-                        "axis": {"range": [0, 100], "tickcolor": "#3D4149",
-                                 "tickfont": {"size": 9, "color": "#6B7280"}},
+                        "axis": {"range": [0, 100], "tickcolor": "#E5E7EB",
+                                 "tickfont": {"size": 9, "color": "#64748B"}},
                         "bar":  {"color": bar_color, "thickness": 0.18},
-                        "bgcolor": "#252830",
+                        "bgcolor": "#F0F2F5",
                         "steps": [
-                            {"range": [0,  threshold * 60], "color": "#022C22"},
-                            {"range": [threshold * 60, threshold * 100], "color": "#1C1407"},
-                            {"range": [threshold * 100, 100], "color": "#1F0808"},
+                            {"range": [0,  threshold * 60], "color": "#ECFDF5"},
+                            {"range": [threshold * 60, threshold * 100], "color": "#FFFBEB"},
+                            {"range": [threshold * 100, 100], "color": "#FEF2F2"},
                         ],
                         "threshold": {
                             "line": {"color": WARNING, "width": 2},
@@ -1550,7 +1550,7 @@ with tab_predict:
                     )
                     st.plotly_chart(fig, use_container_width=True)
                     st.markdown(
-                        '<div style="font-size:0.72rem;color:#4B5563;text-align:center;'
+                        '<div style="font-size:0.72rem;color:#94A3B8;text-align:center;'
                         'margin-top:-8px">'
                         '🔴 Pushes toward churn  ·  🔵 Protects from churn  ·  '
                         'Width = magnitude of impact</div>',
@@ -1563,9 +1563,9 @@ with tab_predict:
             st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
             if pred == 1:
                 st.markdown(
-                    f'<div style="background:#1F0808;border:1px solid #7F1D1D;border-radius:12px;padding:16px 20px">'
+                    f'<div style="background:#FEF2F2;border:1px solid #FEE2E2;border-radius:12px;padding:16px 20px">'
                     f'<div style="color:{DANGER};font-weight:700;font-size:0.85rem;margin-bottom:8px">⚠ High Churn Risk — Recommended Actions</div>'
-                    f'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:0.78rem;color:#9CA3AF">'
+                    f'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:0.78rem;color:#64748B">'
                     f'<div>① Trigger CS call within 48h if CSAT ≤ 2</div>'
                     f'<div>② Offer retention discount if payment_failures ≥ 1</div>'
                     f'<div>③ Send re-engagement email if logins &lt; 3/month</div>'
@@ -1574,9 +1574,9 @@ with tab_predict:
                 )
             else:
                 st.markdown(
-                    f'<div style="background:#022C22;border:1px solid #064E3B;border-radius:12px;padding:16px 20px">'
+                    f'<div style="background:#ECFDF5;border:1px solid #D1FAE5;border-radius:12px;padding:16px 20px">'
                     f'<div style="color:{SUCCESS};font-weight:700;font-size:0.85rem">✓ Low Risk — Customer is stable</div>'
-                    f'<div style="font-size:0.78rem;color:#6B7280;margin-top:4px">Monitor CSAT and login frequency for early signals.</div>'
+                    f'<div style="font-size:0.78rem;color:#64748B;margin-top:4px">Monitor CSAT and login frequency for early signals.</div>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
@@ -1594,7 +1594,7 @@ with tab_compare:
     # ── 🎯 Sélection contextuelle (v2) ────────────────────────────────────────
     section("🎯 SÉLECTION CONTEXTUELLE — 3 CHAMPIONS, 3 USAGES")
     st.markdown(
-        '<div style="font-size:0.78rem;color:#6B7280;margin-bottom:16px">'
+        '<div style="font-size:0.78rem;color:#64748B;margin-bottom:16px">'
         'Chaque champion couvre un cas d\'usage distinct. Choisissez selon la contrainte : '
         'budget CRM, taille de campagne, ou fiabilité des probabilités.</div>',
         unsafe_allow_html=True,
@@ -1608,8 +1608,8 @@ with tab_compare:
         m = metrics_df.loc[m_key] if (not metrics_df.empty and m_key in metrics_df.index) else {}
         is_active = (m_key == selected_model)
         badge_color = strat_cfg["badge_color"]
-        border = badge_color if is_active else "#2D3139"
-        card_style = f"background:#0D1F2B;box-shadow:0 0 30px {hex_alpha(badge_color,'18')}" if is_active else ""
+        border = badge_color if is_active else "#E5E7EB"
+        card_style = f"background:#EEF2FF;box-shadow:0 0 30px {hex_alpha(badge_color,'18')}" if is_active else ""
         active_badge = (
             f'<span style="font-size:0.65rem;color:{badge_color};font-weight:700;'
             f'background:{hex_alpha(badge_color,"22")};padding:3px 8px;border-radius:999px">ACTIVE</span>'
@@ -1620,7 +1620,7 @@ with tab_compare:
             f'<div class="compare-card" style="border-color:{border};{card_style}">'
             f'<div class="compare-card-header"><div>'
             f'<div class="compare-card-title">{strat_name}</div>'
-            f'<div style="font-size:0.72rem;color:#6B7280;margin-top:2px">{strat_cfg["headline"]}</div>'
+            f'<div style="font-size:0.72rem;color:#64748B;margin-top:2px">{strat_cfg["headline"]}</div>'
             f'</div>{active_badge}</div>'
             f'<div class="compare-metric-row">'
             f'<span class="compare-metric-label">PR-AUC</span>'
@@ -1646,8 +1646,8 @@ with tab_compare:
             f'<span class="compare-metric-label">Optimal Threshold</span>'
             f'<span class="compare-metric-value" style="color:{WARNING}">{thresh:.2f}</span>'
             f'</div>'
-            f'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #252830;'
-            f'font-size:0.72rem;color:#6B7280">{strat_cfg["desc"]}</div>'
+            f'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #F0F2F5;'
+            f'font-size:0.72rem;color:#64748B">{strat_cfg["desc"]}</div>'
             f'</div>'
         )
         col.markdown(html, unsafe_allow_html=True)
@@ -1659,7 +1659,7 @@ with tab_compare:
         subplot_titles=("ROC Curve — Discriminative power",
                         "Precision-Recall — Minority class performance"),
     )
-    fig.update_annotations(font_size=11, font_color="#9CA3AF")
+    fig.update_annotations(font_size=11, font_color="#64748B")
 
     for name, pipe in models.items():
         try:
@@ -1692,9 +1692,9 @@ with tab_compare:
 
     fig.add_trace(go.Scatter(
         x=[0, 1], y=[0, 1], mode="lines", name="Random",
-        line=dict(color="#3D4149", dash="dot", width=1), showlegend=False,
+        line=dict(color="#E5E7EB", dash="dot", width=1), showlegend=False,
     ), row=1, col=1)
-    fig.add_hline(y=y_test.mean(), line_dash="dot", line_color="#3D4149",
+    fig.add_hline(y=y_test.mean(), line_dash="dot", line_color="#E5E7EB",
                   row=1, col=2)
 
     fig.update_xaxes(gridcolor=GRID_COLOR, row=1, col=1, title_text="False Positive Rate",
@@ -1708,8 +1708,8 @@ with tab_compare:
     fig.update_layout(
         **PLOTLY,
         height=380,
-        legend=dict(x=0.35, y=0.05, font=dict(size=10), bgcolor="#1A1D23",
-                    bordercolor="#2D3139", borderwidth=1),
+        legend=dict(x=0.35, y=0.05, font=dict(size=10), bgcolor="#FFFFFF",
+                    bordercolor="#E5E7EB", borderwidth=1),
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -1729,7 +1729,7 @@ with tab_compare:
             f'padding:2px 8px;border-radius:999px;font-size:0.65rem;font-weight:700;'
             f'margin-left:8px">{badge_txt}</span>' if badge_txt else ""
         )
-        row_bg = "#0D1F2B" if name in CHAMPION_BADGES else "#131720"
+        row_bg = "#EEF2FF" if name in CHAMPION_BADGES else "#F4F6F8"
         cells = "".join(
             f'<td style="padding:8px 12px;text-align:right;font-family:JetBrains Mono;'
             f'font-size:0.78rem;color:#E5E7EB">{row.get(k, 0):.4f}</td>'
@@ -1737,17 +1737,17 @@ with tab_compare:
         )
         return (
             f'<tr style="background:{row_bg}">'
-            f'<td style="padding:8px 12px;color:#F1F5F9;font-weight:600">{name}{badge_html}</td>'
+            f'<td style="padding:8px 12px;color:#0F172A;font-weight:600">{name}{badge_html}</td>'
             f'{cells}</tr>'
         )
 
     if not metrics_df.empty:
         header = (
             '<thead><tr>'
-            '<th style="padding:10px 12px;text-align:left;color:#9CA3AF;font-size:0.7rem;'
+            '<th style="padding:10px 12px;text-align:left;color:#64748B;font-size:0.7rem;'
             'text-transform:uppercase;letter-spacing:0.08em">Model</th>'
             + "".join(
-                f'<th style="padding:10px 12px;text-align:right;color:#9CA3AF;font-size:0.7rem;'
+                f'<th style="padding:10px 12px;text-align:right;color:#64748B;font-size:0.7rem;'
                 f'text-transform:uppercase;letter-spacing:0.08em">{lbl}</th>'
                 for lbl in ("ROC-AUC", "PR-AUC", "F1", "Recall", "Precision", "Accuracy")
             )
@@ -1756,15 +1756,15 @@ with tab_compare:
         display_order = [n for n in ALL_MODELS if n in metrics_df.index]
         rows = "".join(_fmt_row(n, metrics_df.loc[n]) for n in display_order)
         st.markdown(
-            f'<div style="border:1px solid #2D3139;border-radius:12px;overflow:hidden">'
+            f'<div style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden">'
             f'<table style="width:100%;border-collapse:collapse">{header}<tbody>{rows}</tbody></table>'
             f'</div>',
             unsafe_allow_html=True,
         )
 
         st.markdown(
-            f'<div style="margin-top:14px;padding:12px 16px;background:#1A1D23;'
-            f'border-left:2px solid {ACCENT};border-radius:0 8px 8px 0;font-size:0.78rem;color:#9CA3AF">'
+            f'<div style="margin-top:14px;padding:12px 16px;background:#FFFFFF;'
+            f'border-left:2px solid {ACCENT};border-radius:0 8px 8px 0;font-size:0.78rem;color:#64748B">'
             f'ℹ️ La calibration Platt améliore F1 sur LightGBM et RF (+1 à 2 points) '
             f'mais dégrade XGBoost — preuve empirique que ce dernier sort des probabilités '
             f'déjà bien calibrées nativement.'
@@ -1794,16 +1794,16 @@ with tab_compare:
         fig_radar.update_layout(
             **PLOTLY,
             polar=dict(
-                bgcolor="#1A1D23",
-                radialaxis=dict(visible=True, range=[0, 1], gridcolor="#252830",
-                                tickfont=dict(size=8, color="#6B7280")),
-                angularaxis=dict(gridcolor="#252830",
-                                 tickfont=dict(size=10, color="#9CA3AF")),
+                bgcolor="#FFFFFF",
+                radialaxis=dict(visible=True, range=[0, 1], gridcolor="#F0F2F5",
+                                tickfont=dict(size=8, color="#64748B")),
+                angularaxis=dict(gridcolor="#F0F2F5",
+                                 tickfont=dict(size=10, color="#64748B")),
             ),
             height=460,
             legend=dict(x=1.05, y=0.5, font=dict(size=10)),
             title=dict(text="Radar comparatif · Champions en trait épais",
-                       font=dict(size=13, color="#F1F5F9"), x=0),
+                       font=dict(size=13, color="#0F172A"), x=0),
         )
         st.plotly_chart(fig_radar, use_container_width=True)
 
@@ -1816,14 +1816,14 @@ with tab_compare:
         max_val = top_f.mean_abs_shap.max()
         for _, row in top_f.sort_values("mean_abs_shap").iterrows():
             intensity = row.mean_abs_shap / max_val
-            color = f"rgba(0, {int(217 * intensity)}, {int(255 * intensity)}, {0.5 + 0.5 * intensity})"
+            color = f"rgba(99, 102, 241, {0.35 + 0.65 * intensity})"
             fig.add_trace(go.Bar(
                 x=[row.mean_abs_shap], y=[row.feature],
                 orientation="h",
                 marker=dict(color=color, line=dict(width=0)),
                 text=f"{row.mean_abs_shap:.4f}",
                 textposition="outside",
-                textfont=dict(size=9, family="JetBrains Mono", color="#6B7280"),
+                textfont=dict(size=9, family="JetBrains Mono", color="#64748B"),
                 hovertemplate=f"<b>{row.feature}</b><br>|mean SHAP|: {row.mean_abs_shap:.5f}<extra></extra>",
                 name="",
                 showlegend=False,
@@ -1831,7 +1831,7 @@ with tab_compare:
         fig.update_layout(
             **PLOTLY,
             title=dict(text=f"Global Feature Impact · {selected_model}",
-                       font=dict(size=13, color="#F1F5F9"), x=0),
+                       font=dict(size=13, color="#0F172A"), x=0),
             xaxis=dict(title="|mean SHAP|", gridcolor=GRID_COLOR),
             yaxis=dict(gridcolor="rgba(0,0,0,0)"),
             height=480, bargap=0.25,
@@ -1879,8 +1879,8 @@ with tab_simulate:
     section("WHAT-IF ANALYSIS — CHURN LEVERS")
 
     st.markdown(
-        f'<div style="font-size:0.8rem;color:#6B7280;margin-bottom:20px;'
-        f'padding:12px 16px;background:#1A1D23;border-radius:10px;'
+        f'<div style="font-size:0.8rem;color:#64748B;margin-bottom:20px;'
+        f'padding:12px 16px;background:#FFFFFF;border-radius:10px;'
         f'border-left:2px solid {ACCENT}">Tune the 5 SHAP-identified churn levers to see real-time probability shifts. '
         f'All other features stay at dataset medians.</div>',
         unsafe_allow_html=True,
@@ -1922,18 +1922,18 @@ with tab_simulate:
                        "increasing": {"color": DANGER},
                        "decreasing": {"color": SUCCESS},
                        "font": {"size": 14}},
-                number={"suffix": "%", "font": {"size": 38, "color": "#F1F5F9",
+                number={"suffix": "%", "font": {"size": 38, "color": "#0F172A",
                                                 "family": "Inter"}},
                 title={"text": "Churn Probability",
-                       "font": {"color": "#6B7280", "size": 11}},
+                       "font": {"color": "#64748B", "size": 11}},
                 gauge={
                     "axis": {"range": [0, 100], "tickfont": {"size": 8}},
                     "bar":  {"color": bar_color_sim, "thickness": 0.2},
-                    "bgcolor": "#252830",
+                    "bgcolor": "#F0F2F5",
                     "steps": [
-                        {"range": [0, threshold * 60],  "color": "#022C22"},
-                        {"range": [threshold * 60, threshold * 100], "color": "#1C1407"},
-                        {"range": [threshold * 100, 100], "color": "#1F0808"},
+                        {"range": [0, threshold * 60],  "color": "#ECFDF5"},
+                        {"range": [threshold * 60, threshold * 100], "color": "#FFFBEB"},
+                        {"range": [threshold * 100, 100], "color": "#FEF2F2"},
                     ],
                     "threshold": {"line": {"color": WARNING, "width": 2},
                                   "thickness": 0.8, "value": threshold * 100},
@@ -1976,14 +1976,14 @@ with tab_simulate:
                 x=[sim_csat], y=[proba_sim * 100],
                 mode="markers",
                 marker=dict(size=10, color=bar_color_sim, symbol="circle",
-                            line=dict(color="#0E1117", width=2)),
+                            line=dict(color="#FAFBFC", width=2)),
                 name="Current value",
                 hovertemplate=f"CSAT={sim_csat:.1f} → {proba_sim:.1%}<extra></extra>",
             ))
             fig_s.update_layout(
                 **PLOTLY,
                 title=dict(text=f"Sensitivity to CSAT Score · {selected_model}",
-                           font=dict(size=13, color="#F1F5F9"), x=0),
+                           font=dict(size=13, color="#0F172A"), x=0),
                 xaxis=dict(title="CSAT Score", gridcolor=GRID_COLOR,
                            tickvals=[1, 2, 3, 4, 5]),
                 yaxis=dict(title="Churn probability (%)", gridcolor=GRID_COLOR),
@@ -2022,11 +2022,11 @@ with tab_simulate:
             **PLOTLY,
             height=320,
             polar=dict(
-                bgcolor="#1A1D23",
+                bgcolor="#FFFFFF",
                 radialaxis=dict(visible=True, range=[0, 1],
-                                gridcolor="#252830", tickfont=dict(size=8)),
-                angularaxis=dict(gridcolor="#252830",
-                                 tickfont=dict(size=10, color="#9CA3AF")),
+                                gridcolor="#F0F2F5", tickfont=dict(size=8)),
+                angularaxis=dict(gridcolor="#F0F2F5",
+                                 tickfont=dict(size=10, color="#64748B")),
             ),
             legend=dict(x=0.78, y=1.12, font=dict(size=10)),
         )
@@ -2042,9 +2042,9 @@ with tab_bi:
         f'<div style="margin-top:12px;margin-bottom:24px">'
         f'<div style="font-size:0.72rem;color:{ACCENT};font-weight:700;letter-spacing:0.15em;'
         f'text-transform:uppercase;margin-bottom:6px">Vision COMEX</div>'
-        f'<div style="font-size:1.85rem;font-weight:800;color:#F1F5F9;margin-bottom:4px">'
+        f'<div style="font-size:1.85rem;font-weight:800;color:#0F172A;margin-bottom:4px">'
         f'Priorisation des actions CRM</div>'
-        f'<div style="font-size:0.9rem;color:#9CA3AF">'
+        f'<div style="font-size:0.9rem;color:#64748B">'
         f'Segmentation prédictive du portefeuille et ROI par scénario · XGBoost champion</div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -2094,7 +2094,7 @@ with tab_bi:
 
     SEG_COLORS = {
         "CRITIQUE": DANGER, "HAUT": WARNING,
-        "MOYEN":    "#FBBF24", "FAIBLE": SUCCESS,
+        "MOYEN":    "#F59E0B", "FAIBLE": SUCCESS,
     }
     seg_order = ["CRITIQUE", "HAUT", "MOYEN", "FAIBLE"]
 
@@ -2131,14 +2131,14 @@ with tab_bi:
         fig_seg = make_subplots(rows=1, cols=2, subplot_titles=(
             "Clients par segment", "Revenu à risque (k€)"
         ))
-        fig_seg.update_annotations(font_size=11, font_color="#9CA3AF")
+        fig_seg.update_annotations(font_size=11, font_color="#64748B")
 
         fig_seg.add_trace(go.Bar(
             x=agg_bi.index, y=agg_bi["n_clients"],
             marker_color=[SEG_COLORS[s] for s in agg_bi.index],
             text=agg_bi["n_clients"].astype(int),
             textposition="outside",
-            textfont=dict(color="#F1F5F9", family="JetBrains Mono", size=11),
+            textfont=dict(color="#0F172A", family="JetBrains Mono", size=11),
             showlegend=False,
         ), row=1, col=1)
         fig_seg.add_trace(go.Bar(
@@ -2146,7 +2146,7 @@ with tab_bi:
             marker_color=[SEG_COLORS[s] for s in agg_bi.index],
             text=[f"{v/1000:.0f}k€" for v in agg_bi["revenu_a_risque"]],
             textposition="outside",
-            textfont=dict(color="#F1F5F9", family="JetBrains Mono", size=11),
+            textfont=dict(color="#0F172A", family="JetBrains Mono", size=11),
             showlegend=False,
         ), row=1, col=2)
         fig_seg.update_xaxes(gridcolor=GRID_COLOR)
@@ -2159,18 +2159,18 @@ with tab_bi:
             row = agg_bi.loc[seg]
             col = SEG_COLORS[seg]
             st.markdown(
-                f'<div style="background:#131720;border-left:3px solid {col};'
+                f'<div style="background:#F4F6F8;border-left:3px solid {col};'
                 f'border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:8px">'
                 f'<div style="display:flex;justify-content:space-between;align-items:center">'
                 f'<span style="color:{col};font-weight:700;font-size:0.85rem">{seg}</span>'
-                f'<span style="color:#9CA3AF;font-size:0.72rem;font-family:JetBrains Mono">'
+                f'<span style="color:#64748B;font-size:0.72rem;font-family:JetBrains Mono">'
                 f'{int(row["n_clients"]):,} clients</span></div>'
                 f'<div style="display:flex;justify-content:space-between;margin-top:4px">'
-                f'<span style="color:#6B7280;font-size:0.72rem">Revenu à risque</span>'
+                f'<span style="color:#64748B;font-size:0.72rem">Revenu à risque</span>'
                 f'<span style="color:#E5E7EB;font-size:0.78rem;font-family:JetBrains Mono">'
                 f'{row["revenu_a_risque"]/1000:.0f} k€</span></div>'
                 f'<div style="display:flex;justify-content:space-between">'
-                f'<span style="color:#6B7280;font-size:0.72rem">ROI campagne</span>'
+                f'<span style="color:#64748B;font-size:0.72rem">ROI campagne</span>'
                 f'<span style="color:{col};font-size:0.78rem;font-family:JetBrains Mono;font-weight:600">'
                 f'{row["roi_pct"]:.0f}%</span></div>'
                 f'</div>',
@@ -2224,14 +2224,14 @@ with tab_bi:
         fig_rob.update_layout(
             **PLOTLY, height=420,
             polar=dict(
-                bgcolor="#1A1D23",
-                radialaxis=dict(visible=True, range=[0, 1], gridcolor="#252830",
-                                tickfont=dict(size=8, color="#6B7280")),
-                angularaxis=dict(gridcolor="#252830",
-                                 tickfont=dict(size=10, color="#9CA3AF")),
+                bgcolor="#FFFFFF",
+                radialaxis=dict(visible=True, range=[0, 1], gridcolor="#F0F2F5",
+                                tickfont=dict(size=8, color="#64748B")),
+                angularaxis=dict(gridcolor="#F0F2F5",
+                                 tickfont=dict(size=10, color="#64748B")),
             ),
             legend=dict(x=0.75, y=1.10, font=dict(size=10)),
-            title=dict(text="Profil moyen normalisé", font=dict(size=13, color="#F1F5F9"), x=0),
+            title=dict(text="Profil moyen normalisé", font=dict(size=13, color="#0F172A"), x=0),
         )
         st.plotly_chart(fig_rob, use_container_width=True)
 
@@ -2246,12 +2246,12 @@ with tab_bi:
         ]
         for icon, title, val, col in insights:
             st.markdown(
-                f'<div style="background:#131720;border:1px solid #2D3139;border-radius:12px;'
+                f'<div style="background:#F4F6F8;border:1px solid #E5E7EB;border-radius:12px;'
                 f'padding:14px 18px;margin-bottom:10px;border-left:3px solid {col}">'
                 f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">'
                 f'<span style="font-size:1.3rem">{icon}</span>'
-                f'<span style="color:#F1F5F9;font-weight:700;font-size:0.9rem">{title}</span></div>'
-                f'<div style="color:#9CA3AF;font-size:0.82rem;padding-left:34px">{val}</div>'
+                f'<span style="color:#0F172A;font-weight:700;font-size:0.9rem">{title}</span></div>'
+                f'<div style="color:#64748B;font-size:0.82rem;padding-left:34px">{val}</div>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -2298,28 +2298,28 @@ with tab_bi:
     for col, (letter, name, scope, n, cost, rev, roi, reco, badge_col, highlight) in zip(
         [cA, cB, cC], scenarios
     ):
-        border = f"2px solid {ACCENT}" if highlight else f"1px solid #2D3139"
-        glow   = f"box-shadow:0 0 40px {hex_alpha(ACCENT, '33')};background:#0D1F2B" if highlight else ""
+        border = f"2px solid {ACCENT}" if highlight else f"1px solid #E5E7EB"
+        glow   = f"box-shadow:0 0 40px {hex_alpha(ACCENT, '33')};background:#EEF2FF" if highlight else ""
         col.markdown(
             f'<div style="border:{border};border-radius:14px;padding:18px 22px;{glow}">'
             f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
             f'<div><span style="color:{badge_col};font-weight:800;font-size:1.4rem">Scénario {letter}</span>'
-            f'<div style="color:#F1F5F9;font-size:0.95rem;font-weight:600;margin-top:2px">{name}</div>'
-            f'<div style="color:#6B7280;font-size:0.72rem;margin-top:2px">{scope}</div></div>'
+            f'<div style="color:#0F172A;font-size:0.95rem;font-weight:600;margin-top:2px">{name}</div>'
+            f'<div style="color:#64748B;font-size:0.72rem;margin-top:2px">{scope}</div></div>'
             f'{"<span style=\"background:" + hex_alpha(ACCENT, "22") + ";color:" + ACCENT + ";padding:4px 10px;border-radius:999px;font-size:0.7rem;font-weight:700\">RECOMMANDÉ</span>" if highlight else ""}'
             f'</div>'
-            f'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #252830">'
-            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#9CA3AF;margin-bottom:6px">'
+            f'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #F0F2F5">'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#64748B;margin-bottom:6px">'
             f'<span>Clients ciblés</span><span style="color:#E5E7EB;font-family:JetBrains Mono">{n:,}</span></div>'
-            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#9CA3AF;margin-bottom:6px">'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#64748B;margin-bottom:6px">'
             f'<span>Coût campagne</span><span style="color:#E5E7EB;font-family:JetBrains Mono">{cost/1000:.0f} k€</span></div>'
-            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#9CA3AF;margin-bottom:6px">'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#64748B;margin-bottom:6px">'
             f'<span>Revenu sauvé</span><span style="color:{SUCCESS};font-family:JetBrains Mono;font-weight:600">{rev/1000:.0f} k€</span></div>'
-            f'<div style="display:flex;justify-content:space-between;font-size:0.95rem;padding-top:8px;border-top:1px solid #252830">'
-            f'<span style="color:#F1F5F9;font-weight:600">ROI net</span>'
+            f'<div style="display:flex;justify-content:space-between;font-size:0.95rem;padding-top:8px;border-top:1px solid #F0F2F5">'
+            f'<span style="color:#0F172A;font-weight:600">ROI net</span>'
             f'<span style="color:{ACCENT if highlight else badge_col};font-family:JetBrains Mono;font-weight:800;font-size:1.1rem">{roi:.0f}%</span></div>'
             f'</div>'
-            f'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #252830;color:#9CA3AF;font-size:0.72rem">'
+            f'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #F0F2F5;color:#64748B;font-size:0.72rem">'
             f'{reco}</div>'
             f'</div>',
             unsafe_allow_html=True,
@@ -2343,22 +2343,22 @@ with tab_bi:
          "Coût/client": "1 €",  "Taux succès": "5 %",  "Timing": "Trimestriel"},
     ])
 
-    _prio_colors = {"P1": DANGER, "P2": WARNING, "P3": "#FBBF24", "P4": SUCCESS}
+    _prio_colors = {"P1": DANGER, "P2": WARNING, "P3": "#F59E0B", "P4": SUCCESS}
 
     def _color_prio(v):
-        return f"background-color:{_prio_colors.get(v, '#131720')}22;color:{_prio_colors.get(v, '#F1F5F9')};font-weight:700"
+        return f"background-color:{_prio_colors.get(v, '#F4F6F8')}22;color:{_prio_colors.get(v, '#0F172A')};font-weight:700"
 
     styled_pb = (
         playbook.style
             .map(_color_prio, subset=["Priorité"])
             .set_table_styles([
-                {"selector": "th", "props": [("background-color", "#1A1D23"),
-                                             ("color", "#F1F5F9"),
+                {"selector": "th", "props": [("background-color", "#FFFFFF"),
+                                             ("color", "#0F172A"),
                                              ("font-family", "Inter"),
                                              ("font-size", "0.75rem"),
                                              ("text-transform", "uppercase"),
                                              ("letter-spacing", "0.05em")]},
-                {"selector": "td", "props": [("background-color", "#131720"),
+                {"selector": "td", "props": [("background-color", "#F4F6F8"),
                                              ("color", "#E5E7EB"),
                                              ("font-family", "Inter"),
                                              ("font-size", "0.85rem")]},
