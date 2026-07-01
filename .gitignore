@@ -35,13 +35,7 @@ mlruns/
 
 # Fichiers Claude / scripts de génération (internes, non destinés au repo)
 CLAUDE.md
-_generate_notebook.py
-_generate_02_notebook.py
-_generate_03_notebook.py
-_generate_04_notebook.py
-_generate_05_notebook.py
-_generate_06_notebook.py
-_generate_07_notebook.py
+_generate_*.py
 
 # Rapports de soutenance / fiches de défense / présentations
 reports/*.md
